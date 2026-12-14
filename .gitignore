@@ -1,0 +1,10 @@
+.env*
+dist/
+*.sqlite*
+*.xlsx
+*.zip
+*.json
+.DS_Store
+.wrangler/
+.dev.vars*
+node_modules/

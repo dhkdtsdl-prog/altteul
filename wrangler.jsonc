@@ -1,0 +1,7 @@
+{
+  "name": "altteul",
+  "compatibility_date": "2026-05-01",
+  "main": "worker.mjs",
+  "keep_vars": true,
+  "assets": { "directory": "./dist" }
+}

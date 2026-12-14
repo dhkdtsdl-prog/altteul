@@ -1,0 +1,1967 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  /><meta name="apple-mobile-web-app-capable" content="yes" /><meta
+    name="theme-color"
+    content="#f6f7f2"
+  /><link rel="manifest" href="/manifest.webmanifest" /><link
+    rel="apple-touch-icon"
+    href="/icon-192.png"
+  /><title>알뜰살뜰</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f7f2;
+      color: #202f29;
+      font:
+        15px -apple-system,
+        BlinkMacSystemFont,
+        "Noto Sans CJK KR",
+        sans-serif;
+      letter-spacing: -0.04em;
+      --g: #157755;
+      --line: #e8ebe6;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      letter-spacing: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      min-width: 0;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button {
+      padding: 0;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    button:hover {
+      background: #162d2210;
+    }
+    svg {
+      width: 21px;
+      height: 21px;
+      flex: none;
+      vertical-align: middle;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid var(--line);
+    }
+    header > div,
+    main {
+      width: min(1110px, 92%);
+      margin: auto;
+    }
+    header > div,
+    .line,
+    nav,
+    .row,
+    .head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header > div,
+    .line,
+    .head {
+      justify-content: space-between;
+    }
+    header > div {
+      height: 76px;
+    }
+    strong {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 23px;
+      letter-spacing: -1.6px;
+      color: #104e3a;
+    }
+    strong svg {
+      width: 38px;
+      height: 38px;
+    }
+    nav {
+      gap: 10px;
+    }
+    nav button,
+    .soft {
+      padding: 0 16px;
+      color: #68756e;
+    }
+    nav .on,
+    .soft,
+    .chips .on {
+      background: #e5f4ea;
+      color: var(--g);
+    }
+    .ico {
+      width: 40px;
+    }
+    .avatar {
+      display: inline-grid;
+      place-items: center;
+      width: 33px;
+      height: 33px;
+      background: #ffe6ab;
+      border-radius: 100%;
+      border: 2px solid white;
+      font-size: 13px;
+      color: #714d25;
+    }
+    .avatar + .avatar {
+      margin-left: -14px;
+      background: #d5eddb;
+      color: #206049;
+    }
+    .head {
+      margin: 28px 0 20px;
+    }
+    .head > div {
+      gap: 4px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 25px;
+      letter-spacing: -1.3px;
+    }
+    h2 {
+      font-size: 19px;
+      letter-spacing: -0.9px;
+    }
+    h3 {
+      font-size: 16px;
+    }
+    main {
+      padding-bottom: 110px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 22px;
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+    section,
+    dialog {
+      border: 1px solid #e6eae3;
+      background: white;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 3px 9px #2d543004;
+      min-width: 0;
+    }
+    .hero {
+      background: #d9f1e0;
+      position: relative;
+      overflow: hidden;
+      color: #124b38;
+      padding: 30px;
+      border: none;
+    }
+    .art {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 52%;
+      height: 139px;
+      pointer-events: none;
+    }
+    .amount {
+      font-size: clamp(29px, 3vw, 42px);
+      font-weight: 750;
+      letter-spacing: -0.055em;
+      margin: 6px 0 26px;
+    }
+    .metrics {
+      position: relative;
+      display: flex;
+      background: #ffffffbf;
+      padding: 17px 0;
+      border-radius: 16px;
+    }
+    .metrics button {
+      flex: 1;
+      display: grid;
+      gap: 5px;
+      border-radius: 0;
+      color: #243c32;
+      font-size: 18px;
+    }
+    .metrics button + button {
+      border-left: 1px solid #dce6dd;
+    }
+    .metrics span,
+    small,
+    .muted,
+    label {
+      font-size: 13px;
+      color: #718078;
+      font-weight: 500;
+    }
+    .metrics svg,
+    small svg,
+    .tiny svg {
+      width: 16px;
+      height: 16px;
+    }
+    .metrics span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      justify-content: center;
+    }
+    .green {
+      color: var(--g);
+    }
+    .red {
+      color: #cf5948;
+    }
+    .gold {
+      color: #ae751a;
+    }
+    .primary {
+      background: var(--g);
+      color: white;
+      padding: 0 18px;
+      min-height: 46px;
+    }
+    .primary:hover {
+      background: #106244;
+    }
+    .wide {
+      width: 100%;
+    }
+    .item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      padding: 13px 0;
+      border-bottom: 1px solid #f0f2ee;
+      border-radius: 0;
+    }
+    .item:last-child {
+      border: none;
+    }
+    .grow {
+      flex: 1;
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+    .item small {
+      display: block;
+      margin-top: 3px;
+    }
+    .badge {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 15px;
+      flex: none;
+      background: #eef3ea;
+      color: #467e50;
+    }
+    .tabs,
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tabs {
+      padding: 4px;
+      background: #f2f4f1;
+      border-radius: 13px;
+      margin: 19px 0;
+    }
+    .tabs button {
+      flex: 1;
+      font-size: 14px;
+      color: #728075;
+    }
+    .tabs .on {
+      background: white;
+      color: var(--g);
+      box-shadow: 0 1px 4px #0001;
+      border-radius: 10px;
+    }
+    .chips button {
+      background: #f6f7f4;
+      padding: 0 12px;
+      font-size: 14px;
+      min-height: 36px;
+      font-weight: 500;
+    }
+    .chips button.on {
+      background: #e3f5e9;
+      box-shadow: inset 0 0 0 1px #68ae87;
+      font-weight: 700;
+    }
+    .cash {
+      font-size: 30px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      border-bottom: 2px solid #c6d8cb;
+      padding-bottom: 9px;
+      gap: 8px;
+    }
+    .cash input {
+      width: 100%;
+      outline: none;
+      text-align: right;
+    }
+    .cash:focus-within {
+      border-color: var(--g);
+    }
+    input::placeholder {
+      color: #a8b1aa;
+    }
+    label {
+      display: block;
+      margin: 18px 0 8px;
+    }
+    .field {
+      background: #f8f9f6;
+      border: 1px solid var(--line);
+      width: 100%;
+      padding: 11px;
+      border-radius: 11px;
+      font-size: 16px;
+      height: 47px;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    form .primary {
+      margin-top: 20px;
+      height: 52px;
+      font-size: 17px;
+    }
+    .empty {
+      text-align: center;
+      padding: 34px 0 20px;
+      color: #7e8b83;
+      font-size: 14px;
+    }
+    .empty svg {
+      display: block;
+      margin: 0 auto 12px;
+      width: 43px;
+      height: 43px;
+      color: #95ad9c;
+    }
+    .tiny {
+      font-size: 13px;
+      gap: 3px;
+      color: #607269;
+    }
+    .space {
+      margin-top: 16px;
+    }
+    .bar {
+      height: 7px;
+      border-radius: 9px;
+      background: #f0f2ef;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+      background: #62b589;
+      border-radius: 9px;
+    }
+    .month {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .month button {
+      background: #f2f6f0;
+      flex-direction: column;
+      padding: 12px 2px;
+    }
+    .month .on {
+      background: var(--g);
+      color: white;
+    }
+    dialog {
+      width: min(460px, 96%);
+      max-height: 93dvh;
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #10291c66;
+    }
+    #toast {
+      position: fixed;
+      bottom: 110px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 16px;
+      background: #203529;
+      color: white;
+      padding: 12px 20px;
+      width: max-content;
+      max-width: 88%;
+      z-index: 10;
+    }
+    p {
+      line-height: 1.65;
+    }
+    aside {
+      display: none;
+    }
+    summary {
+      cursor: pointer;
+      padding: 12px 0;
+    }
+    .mobile {
+      display: none;
+    }
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .desktop {
+        display: none;
+      }
+      header > div {
+        height: 60px;
+      }
+      strong {
+        font-size: 20px;
+      }
+      strong svg {
+        width: 32px;
+        height: 32px;
+      }
+      main,
+      header > div {
+        max-width: 630px;
+      }
+      nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: white;
+        z-index: 4;
+        justify-content: space-around;
+        padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--line);
+        gap: 0;
+      }
+      nav button {
+        flex-direction: column;
+        font-size: 11px;
+        padding: 0;
+        gap: 4px;
+        flex: 1;
+        min-height: 49px;
+      }
+      nav .on {
+        background: none;
+      }
+      nav .mobile {
+        display: flex;
+        flex: none;
+        width: 49px;
+        border-radius: 18px;
+      }
+      nav svg {
+        width: 23px;
+        height: 23px;
+      }
+      .head {
+        margin: 14px 0 12px;
+      }
+      h1 {
+        font-size: 21px;
+      }
+      .head .ico {
+        width: 32px;
+      }
+      section,
+      dialog {
+        padding: 17px;
+        border-radius: 20px;
+      }
+      .hero {
+        padding: 21px 16px 16px;
+      }
+      .metrics {
+        padding: 13px 0;
+      }
+      .metrics button {
+        font-size: 14px;
+      }
+      .amount {
+        font-size: clamp(22px, 6.5vw, 32px);
+        margin: 6px 0 23px;
+      }
+      .art {
+        height: 120px;
+        width: 46%;
+      }
+      .stack,
+      .grid {
+        gap: 14px;
+      }
+      dialog {
+        margin: auto auto 0;
+        width: 100%;
+        max-width: 100%;
+        border-radius: 24px 24px 0 0;
+        padding-bottom: calc(18px + env(safe-area-inset-bottom));
+      }
+      .mobile {
+        display: flex;
+      }
+      .chips button {
+        padding: 0 10px;
+      }
+      .empty {
+        padding: 24px 0;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      .item {
+        font-size: 14px;
+      }
+      .pair {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .metrics button {
+      overflow-wrap: anywhere;
+    }
+    .item b {
+      max-width: 50%;
+      overflow-wrap: anywhere;
+    }
+    .chips button {
+      overflow-wrap: anywhere;
+    }
+    #toast {
+      pointer-events: none;
+    }
+    @media (min-width: 861px) {
+      .hero {
+        padding-top: 35px;
+      }
+      .hero .amount {
+        min-height: 54px;
+      }
+      .art {
+        top: 6px;
+      }
+    }
+    @media (max-width: 430px) {
+      .metrics button {
+        font-size: clamp(11px, 3.3vw, 14px);
+      }
+      .tabs {
+        gap: 2px;
+      }
+      .tabs button {
+        font-size: 13px;
+      }
+    }
+    .calgrid {
+      align-items: start;
+      grid-template-columns: 1.8fr 1fr;
+    }
+    .week {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      text-align: center;
+      row-gap: 3px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .week:last-child {
+      border: none;
+    }
+    .day {
+      flex-direction: column;
+      justify-content: flex-start;
+      min-height: 74px;
+      gap: 1px;
+      font-size: 14px;
+      padding: 3px 0;
+      letter-spacing: 0;
+    }
+    .day small {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .day b {
+      width: 26px;
+      line-height: 26px;
+      border-radius: 100%;
+    }
+    .chosen {
+      background: #e4f4eb;
+      box-shadow: inset 0 0 0 1.5px #34966e;
+    }
+    .now {
+      background: var(--g);
+      color: white;
+    }
+    .blue {
+      color: #477dc6;
+    }
+    .legend {
+      font-size: 13px;
+      font-weight: 600;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #f7f9f6;
+      padding: 12px;
+      border-radius: 13px;
+      margin-bottom: 10px;
+    }
+    .block {
+      display: block;
+      text-align: left;
+      border-radius: 6px;
+      min-height: 25px;
+      font-size: 13px;
+      padding: 3px 7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0 1px;
+    }
+    .mint {
+      background: #c2edd8;
+      color: #155739;
+    }
+    .lilac {
+      background: #e7dffe;
+      color: #5d419d;
+    }
+    .peach {
+      background: #ffdfc6;
+      color: #9c4b19;
+    }
+    .sky {
+      background: #d4eaff;
+      color: #2d5a98;
+    }
+    .contL {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+    .contR {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    #dayPanel {
+      scroll-margin-bottom: 105px;
+    }
+    .block:hover {
+      filter: brightness(0.96);
+    }
+    .cal {
+      padding: 16px;
+    }
+    header nav {
+      gap: 1px;
+    }
+    nav button {
+      padding: 0 11px;
+    }
+    @media (max-width: 1000px) {
+      header .desktop {
+        display: none;
+      }
+    }
+    @media (max-width: 860px) {
+      .calgrid {
+        grid-template-columns: 1fr;
+      }
+      .cal {
+        padding: 10px 5px;
+      }
+      .day {
+        min-height: 55px;
+        font-size: 13px;
+      }
+      .day small {
+        font-size: clamp(10px, 2.8vw, 12px);
+      }
+      .legend {
+        font-size: 12px;
+        padding: 9px;
+        justify-content: space-around;
+      }
+      .block {
+        font-size: 11px;
+        padding: 3px 4px;
+        min-height: 21px;
+      }
+      .week {
+        padding: 4px 0;
+      }
+      nav button {
+        padding: 0;
+      }
+      .day b {
+        line-height: 22px;
+        width: 22px;
+      }
+    }
+    .income,
+    .cal .holiday {
+      color: #d12c38;
+    }
+    .expense {
+      color: #135cce;
+    }
+    .week.days {
+      --slot: 20px;
+      --date: 25px;
+      grid-template-rows: var(--date) repeat(var(--slots), var(--slot));
+      row-gap: 1px;
+      padding: 3px 0;
+    }
+    .days .day {
+      min-height: 0;
+      padding: 0;
+      gap: 1px;
+      border-radius: 8px;
+    }
+    .days .day b {
+      line-height: var(--date);
+      width: var(--date);
+    }
+    .days .day small {
+      display: flex;
+      flex-shrink: 0;
+      width: 100%;
+      height: var(--slot);
+      line-height: var(--slot);
+      font:
+        400 13px/var(--slot) -apple-system, BlinkMacSystemFont, Arial,
+        sans-serif;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.3px;
+      overflow: hidden;
+    }
+    .digits {
+      flex: none;
+      white-space: nowrap;
+    }
+    .days .day .holiday {
+      font: 500 11px/var(--slot) system-ui;
+      letter-spacing: -0.6px;
+      display: block;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .days .block {
+      position: relative;
+      min-height: 0;
+      padding: 0 4px;
+      line-height: var(--slot);
+      font-weight: 600;
+      font-size: 12px;
+      border-radius: 4px;
+    }
+    .days .contL {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+    .days .contR {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    #assets p {
+      margin: 4px 0;
+      font-size: 14px;
+    }
+    #assets .net {
+      background: #eaf7ee;
+      color: #115639;
+      margin: 10px 0;
+      padding: 12px;
+      border-radius: 12px;
+    }
+    #assets .line > * {
+      overflow-wrap: anywhere;
+    }
+    #assets .line > b:last-child {
+      font-size: 18px;
+    }
+    #assets summary {
+      padding: 6px 0;
+    }
+    @media (max-width: 860px) {
+      .week.days {
+        --slot: 16px;
+        --date: 22px;
+        padding: 3px 0;
+      }
+      .days .day small {
+        font-size: 11px;
+      }
+      .days .day .holiday {
+        font-size: 10px;
+      }
+      .days .block {
+        font-size: 11px;
+        padding: 0 2px;
+      }
+      .calgrid {
+        gap: 10px;
+      }
+      .cal {
+        padding: 7px 3px;
+      }
+      .legend {
+        font-size: 11px;
+        padding: 8px 3px;
+        gap: 4px;
+        margin-bottom: 2px;
+      }
+    }
+  
+    main:has(.calgrid) h1, .calgrid h2, .calgrid b, .calgrid .legend,
+    .calgrid .block, .calgrid .day, .calgrid small, .calgrid .item,
+    body:has(.calgrid) :is(.cash,.field,.month button,select) {
+      font-weight:400;
+      font-variant-numeric:tabular-nums;
+    }
+    .calgrid .legend {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:0;
+      background:#f6f8f9;
+      padding:10px 0;
+      font-size:clamp(15px,4.5vw,20px);
+      letter-spacing:-.025em;
+      margin:0 5px 6px;
+      text-align:center;
+    }
+    .calgrid .legend small {display:block;color:#6b7480;font-size:12px;margin-bottom:2px}
+    .calgrid .legend span {overflow-wrap:anywhere}
+    .calgrid .legend span+span {border-left:1px solid #e1e6eb}
+    #dayPanel .legend {font-size:15px;background:transparent;margin:8px 0 0}
+    .calgrid .income {color:#e43950}
+    .calgrid .expense {color:#2366dc}
+    .days .day.chosen {background:#eef7f1;box-shadow:none}
+    .chosen b {background:#187556;color:white}
+    .calgrid .week {border-color:#f0f2f5}
+    .calgrid .week:not(.days) b {font-size:12px}
+    .calgrid .block {letter-spacing:-.02em}
+    .calgrid .cal {padding-top:10px}
+    </style>
+  <header>
+    <div>
+      <strong
+        ><svg viewBox="0 0 40 40">
+          <rect rx="13" width="40" height="40" fill="#167655" />
+          <path
+            d="M20 22Q6 22 8 10Q20 9 20 22M20 22Q20 6 33 8Q34 21 20 22"
+            fill="#cef4bc"
+          />
+          <ellipse cx="20" cy="28" rx="10" ry="4" fill="#ffd567" /></svg
+        >알뜰살뜰</strong
+      >
+      <nav></nav>
+      <button onclick="settings()">
+        <span class="avatar">A</span><span class="avatar">B</span
+        ><span class="desktop">우리 가계부</span>SETTINGS
+      </button>
+    </div>
+  </header>
+  <main></main>
+  <dialog></dialog>
+  <div hidden id="toast"></div>
+  <template id="picture"
+    ><svg class="art" viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="196" cy="119" r="106" fill="#c4e9d1" />
+      <g fill="#8fcfa6">
+        <path d="M0 160Q40 109 100 128T230 125Q300 92 340 142V160" />
+        <path
+          d="M51 145Q4 93 19 90Q35 83 51 145M52 141Q33 66 54 76Q72 83 52 141M282 145Q288 64 304 74Q320 84 282 145M285 145Q320 89 327 109V145"
+        />
+      </g>
+      <g
+        stroke="#483927"
+        stroke-width="3"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+      >
+        <g id="cat">
+          <path
+            fill="#ffce7d"
+            d="M66 149Q60 119 80 105Q49 92 65 58L68 26Q72 19 93 41Q109 36 122 41Q145 18 146 32L149 59Q166 93 135 106Q148 116 147 149Z"
+          />
+          <path stroke="#c58542" d="M98 44l2 10m9-11v10m10-9-2 10" />
+          <path d="M86 72v4m35-4v4" stroke-width="5" />
+          <path
+            fill="none"
+            d="M97 82q4 6 8 0 4 6 8 0M68 80l-12-2m12 7-11 3m85-9 12-3m-12 9 10 3"
+          />
+          <path stroke="#f59b77" stroke-width="6" d="M80 86h6m37 0h6" />
+        </g>
+        <g transform="translate(133 12) scale(.94)">
+          <path
+            fill="#fffdf2"
+            d="M66 149Q60 119 80 105Q49 92 65 58L68 26Q72 19 93 41Q109 36 122 41Q145 18 146 32L149 59Q166 93 135 106Q148 116 147 149Z"
+          />
+          <path
+            d="M82 74q6-9 12 0m22 0q6-9 12 0M97 82q4 6 8 0 4 6 8 0M68 80l-12-2m12 7-11 3m85-9 12-3m-12 9 10 3"
+            fill="none"
+          />
+          <path stroke="#ffb49c" stroke-width="6" d="M80 86h6m37 0h6" />
+        </g>
+        <path
+          fill="#62b98a"
+          d="M120 156Q104 111 143 101H190Q225 112 209 156Z"
+        />
+        <path d="M148 109h35" stroke-width="5" />
+        <path d="M101 113q19-21 28-6t-16 21" fill="#ffce7d" />
+        <path d="M230 115q-17-21-27-6t14 21" fill="#fffdf2" />
+        <circle cx="167" cy="81" r="19" fill="#ffda60" />
+        <path stroke="#a06a20" d="M157 75l5 13 5-13 5 13 5-13m-21 6h22" />
+        <path
+          fill="#fff9dd"
+          stroke="none"
+          d="M165 145q-22-14-10-20 6-3 10 4 8-11 14-2 5 6-14 18"
+        />
+      </g>
+      <path
+        fill="#ffbc39"
+        d="M171 16l4 11 10 4-10 4-4 11-4-11-10-4 10-4zM34 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM286 16l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"
+      /></svg
+  ></template>
+  <!--DEPLOY-->
+  <script>
+    const base = [
+        [
+          "경조사비",
+          "교통비",
+          "식음료",
+          "외식비",
+          "반려동물",
+          "공과금",
+          "생활용품구입비",
+          "병원비",
+          "카드할부금",
+          "예치금",
+          "여가비",
+          "부모님 선물·용돈",
+          "차량정비비",
+          "의류·미용비",
+        ],
+        [
+          "원리금",
+          "관리비",
+          "운전자보험료",
+          "기타보험료",
+          "온라인구독료",
+          "OTT구독료",
+          "음악구독료",
+          "인터넷요금",
+          "휴대폰요금",
+          "가전구독료",
+          "정수기구독료",
+          "우리A용돈",
+          "우리B용돈",
+        ],
+        [
+          "기본급",
+          "초과근무수당",
+          "출장비",
+          "명절휴가비",
+          "성과상여금",
+          "정근수당",
+        ],
+        ["기타수입"],
+        ["일반 저축", "파킹 예치금", "청년도약계좌"],
+      ],
+      icons = {
+        house:
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-house"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />\n  <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />\n</svg>\n',
+        list: '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-list"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M3 5h.01" />\n  <path d="M3 12h.01" />\n  <path d="M3 19h.01" />\n  <path d="M8 5h13" />\n  <path d="M8 12h13" />\n  <path d="M8 19h13" />\n</svg>\n',
+        "chart-no-axes-column":
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-chart-no-axes-column"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M5 21v-6" />\n  <path d="M12 21V3" />\n  <path d="M19 21V9" />\n</svg>\n',
+        settings:
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-settings"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />\n  <circle cx="12" cy="12" r="3" />\n</svg>\n',
+        "sliders-horizontal":
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-sliders-horizontal"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M10 5H3" />\n  <path d="M12 19H3" />\n  <path d="M14 3v4" />\n  <path d="M16 17v4" />\n  <path d="M21 12h-9" />\n  <path d="M21 19h-5" />\n  <path d="M21 5h-7" />\n  <path d="M8 10v4" />\n  <path d="M8 12H3" />\n</svg>\n',
+        plus: '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-plus"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M5 12h14" />\n  <path d="M12 5v14" />\n</svg>\n',
+        "chevron-left":
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-chevron-left"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="m15 18-6-6 6-6" />\n</svg>\n',
+        "chevron-right":
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-chevron-right"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="m9 18 6-6-6-6" />\n</svg>\n',
+        "chevron-down":
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-chevron-down"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="m6 9 6 6 6-6" />\n</svg>\n',
+        "arrow-down-left":
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-arrow-down-left"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M17 7 7 17" />\n  <path d="M17 17H7V7" />\n</svg>\n',
+        "arrow-up-right":
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-arrow-up-right"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M7 7h10v10" />\n  <path d="M7 17 17 7" />\n</svg>\n',
+        "piggy-bank":
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-piggy-bank"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z" />\n  <path d="M16 10h.01" />\n  <path d="M2 8v1a2 2 0 0 0 2 2h1" />\n</svg>\n',
+        "receipt-text":
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-receipt-text"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M13 16H8" />\n  <path d="M14 8H8" />\n  <path d="M16 12H8" />\n  <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" />\n</svg>\n',
+        "pen-line":
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-pen-line"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M13 21h8" />\n  <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />\n</svg>\n',
+        wallet:
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-wallet"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />\n  <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />\n</svg>\n',
+        x: '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-x"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M18 6 6 18" />\n  <path d="m6 6 12 12" />\n</svg>\n',
+        check:
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-check"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M20 6 9 17l-5-5" />\n</svg>\n',
+        "trash-2":
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-trash-2"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M10 11v6" />\n  <path d="M14 11v6" />\n  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />\n  <path d="M3 6h18" />\n  <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />\n</svg>\n',
+        copy: '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-copy"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />\n  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />\n</svg>\n',
+        utensils:
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-utensils"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />\n  <path d="M7 2v20" />\n  <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7" />\n</svg>\n',
+        car: '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-car"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />\n  <circle cx="7" cy="17" r="2" />\n  <path d="M9 17h6" />\n  <circle cx="17" cy="17" r="2" />\n</svg>\n',
+        gift: '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-gift"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M12 7v14" />\n  <path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" />\n  <path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5" />\n  <rect x="3" y="7" width="18" height="4" rx="1" />\n</svg>\n',
+        "shopping-bag":
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-shopping-bag"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M16 10a4 4 0 0 1-8 0" />\n  <path d="M3.103 6.034h17.794" />\n  <path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" />\n</svg>\n',
+        "paw-print":
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-paw-print"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <circle cx="11" cy="4" r="2" />\n  <circle cx="18" cy="8" r="2" />\n  <circle cx="20" cy="16" r="2" />\n  <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045q-.64-2.065-2.7-2.705A3.5 3.5 0 0 1 5.5 10Z" />\n</svg>\n',
+        coffee:
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-coffee"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M10 2v2" />\n  <path d="M14 2v2" />\n  <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />\n  <path d="M6 2v2" />\n</svg>\n',
+        coins:
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-coins"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" />\n  <path d="M15 6h1v4" />\n  <path d="m6.134 14.768.866-.5 2 3.464" />\n  <circle cx="16" cy="8" r="6" />\n</svg>\n',
+        "calendar-days":
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-calendar-days"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M8 2v3" />\n  <path d="M16 2v3" />\n  <rect x="3" y="3" width="18" height="18" rx="2" />\n  <path d="M3 9h18" />\n  <path d="M8 13h.01" />\n  <path d="M12 13h.01" />\n  <path d="M16 13h.01" />\n  <path d="M8 17h.01" />\n  <path d="M12 17h.01" />\n  <path d="M16 17h.01" />\n</svg>\n',
+        search:
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-search"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="m21 21-4.34-4.34" />\n  <circle cx="11" cy="11" r="8" />\n</svg>\n',
+        pencil:
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-pencil"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />\n  <path d="m15 5 4 4" />\n</svg>\n',
+        landmark:
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-landmark"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M10 18v-7" />\n  <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" />\n  <path d="M14 18v-7" />\n  <path d="M18 18v-7" />\n  <path d="M3 22h18" />\n  <path d="M6 18v-7" />\n</svg>\n',
+        heart:
+          '<!-- @license lucide-static v1.91.0 - ISC -->\n<svg\n  class="lucide lucide-heart"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />\n</svg>\n',
+      };
+    /*ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+    const $ = (s) => document.querySelector(s),
+      I = (n) => icons[n],
+      money = (n) => n.toLocaleString("ko-KR") + "원",
+      esc = (x) =>
+        String(x)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;"),
+      pad = (n) => String(n).padStart(2, "0"),
+      now = new Date(),
+      today =
+        now.getFullYear() +
+        "-" +
+        pad(now.getMonth() + 1) +
+        "-" +
+        pad(now.getDate()),
+      names = ["변동비", "고정비", "고정수입", "변동수입", "저축"],
+      people = ["우리A", "우리B"],
+      modal = $("dialog"),
+      key = "altteul-v1",
+      uid = () =>
+        Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) =>
+          n.toString(16).padStart(2, "0"),
+        ).join("");
+    const cloud = !!window.CLOUD;
+    let room = cloud ? "cloud" : localStorage.room || "",
+      rev = 0,
+      busy = false,
+      db = (!cloud &&
+        JSON.parse(localStorage.getItem(key + room) || "null")) || {
+        cats: base,
+        rows: [],
+      },
+      month =
+        localStorage.month && localStorage.month <= "2050-12"
+          ? localStorage.month
+          : "2027-01",
+      page = 0,
+      filter = -1,
+      mode = 0,
+      person = 0,
+      cat = "",
+      editing = "",
+      more = false,
+      manage = 0,
+      timer;
+    $("header button").innerHTML = $("header button").innerHTML.replace(
+      "SETTINGS",
+      I("settings"),
+    );
+    function msg(t) {
+      let el = $("#toast");
+      (modal.open ? modal : document.body).append(el);
+      el.hidden = false;
+      el.textContent = t;
+      clearTimeout(timer);
+      timer = setTimeout(() => (el.hidden = true), 3000);
+    }
+    function popup(html) {
+      document.body.append($("#toast"));
+      modal.innerHTML = html;
+      if (!modal.open) modal.showModal();
+      modal.scrollTop = 0;
+    }
+    function title(t) {
+      return `<div class=line><h2>${t}</h2><button class=ico aria-label=닫기 onclick="modal.close()">${I("x")}</button></div>`;
+    }
+    const rows = (m = month) =>
+        db.rows
+          .filter((r) => r.date.startsWith(m))
+          .sort((a, b) => b.date.localeCompare(a.date)),
+      sum = (a) => a.reduce((s, r) => s + r.amount, 0);
+    function totals(a) {
+      let v = names.map((n, i) => sum(a.filter((r) => r.t === i))),
+        inc = v[2] + v[3],
+        out = v[0] + v[1];
+      return { v, inc, out, left: inc - out - v[4] };
+    }
+    function go(i) {
+      if ($("#editor")) {
+        document.body.append($("#toast"));
+        modal.innerHTML = "";
+      }
+      page = i;
+      filter = -1;
+      modal.close();
+      render();
+      scrollTo(0, 0);
+    }
+    function jump(m) {
+      if (m > "2050-12") return;
+      month = localStorage.month = m;
+      go(page === 2 ? 0 : page);
+    }
+    function step(i) {
+      let d = new Date(month + "-01T12:00:00");
+      d.setMonth(d.getMonth() + i * (page === 2 ? 12 : 1));
+      if (d.getFullYear() < 1900 || d.getFullYear() > 2050) return;
+      month = localStorage.month =
+        d.getFullYear() + "-" + pad(d.getMonth() + 1);
+      render();
+    }
+    function pick(y = +month.slice(0, 4)) {
+      if (y < 1900 || y > 2050) return;
+      popup(
+        title("월 선택") +
+          `<div class="line space"><button class=ico onclick="pick(${y - 1})">${I("chevron-left")}</button><select aria-label="연도" onchange="pick(+this.value)">${Array.from({ length: 151 }, (_, i) => `<option value="${2050 - i}" ${y === 2050 - i ? "selected" : ""}>${2050 - i}년</option>`).join("")}</select><button class=ico ${y === 2050 ? "disabled" : ""} onclick="pick(${y + 1})">${I("chevron-right")}</button></div><div class="month space">${Array.from({ length: 12 }, (_, i) => `<button class="${month === y + "-" + pad(i + 1) ? "on" : ""}" onclick="jump('${y}-${pad(i + 1)}')">${i + 1}월</button>`).join("")}</div><button class="wide soft space" onclick="jump('${today.slice(0, 7)}')">이번 달로 이동</button>`,
+      );
+    }
+    function metrics(t) {
+      return `<div class=metrics>${["수입", "지출", "저축"].map((n, i) => `<button onclick="detail(${i})"><span>${I(["arrow-down-left", "arrow-up-right", "piggy-bank"][i])}${n}</span>${money([t.inc, t.out, t.v[4]][i])}</button>`).join("")}</div>`;
+    }
+    function detail(i) {
+      if (page === 2) {
+        document
+          .querySelectorAll("main .grid>section details")
+          .forEach(
+            (d, j) =>
+              (d.open =
+                [2, 3, 1, 0, 4].includes(j) &&
+                [[2, 3], [0, 1], [4]][i].includes(j)),
+          );
+        document.querySelector("main .grid>section").scrollIntoView();
+        return;
+      }
+      page = 1;
+      filter = [5, 6, 4][i];
+      render();
+      scrollTo(0, 0);
+    }
+    function list(a) {
+      return (
+        a
+          .map(
+            (r) =>
+              `<button class=item onclick="entry('${r.id}')"><span class=badge style="background:${["#fff1e3", "#eef0fc", "#e0f5ec", "#e0f5ec", "#fdf1cd"][r.t]};color:${["#ba7341", "#7471ad", "#157755", "#157755", "#987224"][r.t]}">${I({ 외식비: "utensils", 식음료: "coffee", 반려동물: "paw-print", 교통비: "car", 여가비: "heart", 경조사비: "gift" }[r.cat] || ["shopping-bag", "receipt-text", "wallet", "coins", "piggy-bank"][r.t])}</span><span class=grow>${esc(r.cat)} ${r.person || ""}<small>${+r.date.slice(5, 7)}월 ${+r.date.slice(8)}일 · ${names[r.t]}${r.note ? " · " + esc(r.note) : ""}</small></span><b class="${r.t === 4 ? "gold" : r.t >= 2 ? "income" : "expense"}">${r.t >= 2 && r.t !== 4 ? "+" : r.t === 4 ? "" : "-"}${page === 4 ? full(r.amount) : money(r.amount)}</b></button>`,
+          )
+          .join("") ||
+        `<div class=empty>${I("receipt-text")}아직 기록이 없어요</div>`
+      );
+    }
+    function breakdown(a) {
+      let t = totals(a);
+      return `<section><h2>${page === 2 ? "연간" : "월간"} 항목별 합계</h2>${[
+        0, 1, 2, 3, 4,
+      ]
+        .map((i) => {
+          let b = a.filter((r) => r.t === i);
+          return `<details ${i === 0 && b.length ? "open" : ""}><summary>${names[i]} <b style="float:right">${money(t.v[i])}</b></summary>${
+            i === 2 || i === 3
+              ? people
+                  .map((p) => {
+                    let part = b.filter((r) => r.person === p);
+                    return `<p class="green space">${p} · ${money(sum(part))} ${i === 2 ? "(수당 " + money(sum(part.filter((r) => r.cat !== "기본급"))) + ")" : ""}</p>`;
+                  })
+                  .join("")
+              : ""
+          }${db.cats[i]
+            .map((c) => [c, sum(b.filter((r) => r.cat === c))])
+            .sort((a, b) => b[1] - a[1])
+            .map(
+              ([c, n]) =>
+                `<div class=space><div class=line><span>${esc(c)}</span>${money(n)}</div>${[2, 3].includes(i) && n ? "<small>" + people.map((p) => p + " " + money(sum(b.filter((r) => r.person === p && r.cat === c)))).join(" · ") + "</small>" : ""}<div class=bar><i style="width:${t.v[i] ? (n / t.v[i]) * 100 : 0}%"></i></div></div>`,
+            )
+            .join("")}</details>`;
+        })
+        .join("")}</section>`;
+    }
+    function annual() {
+      let y = month.slice(0, 4),
+        a = rows(y),
+        t = totals(a);
+      return `<div class=grid><div class=stack><section class=hero><h3>연간 남은 금액</h3><div class=amount>${money(t.left)}</div>${metrics(t)}</section><section><h2>월별 총괄표</h2>${Array.from(
+        { length: 12 },
+        (_, j) => {
+          let m = y + "-" + pad(j + 1),
+            v = totals(rows(m));
+          return `<details><summary>${j + 1}월 <b style="float:right">${money(v.left)}</b></summary>${[2, 3, 1, 0, 4].map((i) => `<p class=line>${names[i]}<b>${money(v.v[i])}</b></p>`).join("")}<p class=line>수입 합계<b>${money(v.inc)}</b></p><p class=line>지출 합계<b>${money(v.out)}</b></p><button class="soft wide space" onclick="jump('${m}')">${j + 1}월 열기</button></details>`;
+        },
+      ).join("")}</section></div>${breakdown(a)}</div>`;
+    }
+    let selected = "";
+    const events = () => db.events || [];
+    const isoDay = (s) =>
+      typeof s === "string" &&
+      /^\d{4}-\d\d-\d\d$/.test(s) &&
+      !isNaN(Date.parse(s)) &&
+      new Date(s).toISOString().startsWith(s) &&
+      s >= "1900-01-01";
+    function dayLabel(s) {
+      return +s.slice(5, 7) + "월 " + +s.slice(8) + "일";
+    }
+    function blockColor(id) {
+      return ["mint", "lilac", "peach", "sky"][
+        events().findIndex((e) => e.id === id) % 4
+      ];
+    }
+    const full = (n) => n.toLocaleString("ko-KR");
+    function fitCalendar() {
+      const spans = [...document.querySelectorAll(".digits")];
+      const scales = spans.map((s) =>
+        Math.min(1, (s.parentElement.clientWidth - 1) / s.offsetWidth),
+      );
+      spans.forEach(
+        (s, i) => (s.style.transform = "scaleX(" + scales[i] + ")"),
+      );
+    }
+    window.addEventListener("resize", fitCalendar);
+    document.fonts.ready.then(fitCalendar);
+    function assetSummary() {
+      const balances = db.balances || {},
+        months = Object.keys(balances)
+          .filter((m) => m <= month)
+          .sort();
+      const last = months.at(-1),
+        snapshot = balances[last] || { other: 0, debt: 0 };
+      const deposits = sum(
+        db.rows.filter((r) => r.t === 4 && r.date.slice(0, 7) <= month),
+      );
+      const opening = db.opening || 0,
+        withdrawn = months.reduce((n, m) => n + balances[m].withdraw, 0);
+      const saved = opening + deposits - withdrawn,
+        total = saved + snapshot.other;
+      return {
+        ...snapshot,
+        last,
+        opening,
+        withdrawn,
+        deposits,
+        saved,
+        total,
+        net: total - snapshot.debt,
+      };
+    }
+    function assets() {
+      const a = assetSummary();
+      return `<section id=assets><div class=line><h2>우리 자산</h2><button class=tiny onclick="editAssets()">잔액 입력 ${I("pencil")}</button></div>
+ <small>${month.replace("-", "년 ")}월 말 기준</small>
+ <div class="line space"><h3>총 저축액</h3><b class=green>${money(a.saved)}</b></div>
+ <details><summary class=muted>저축 계산 내역</summary>
+ <p class=line>시작 전 저축액<span>${money(a.opening)}</span></p>
+ <p class=line>누적 저축 입금<span>${money(a.deposits)}</span></p>
+ <p class=line>누적 인출<span>${money(a.withdrawn)}</span></p></details>
+ <p class=line>기타 자산<span>${money(a.other)}</span></p>
+ <p class=line><b>총자산</b><b>${money(a.total)}</b></p>
+ <p class=line>부채<span>${money(a.debt)}</span></p>
+ <div class="line net"><h3>순자산</h3><b>${money(a.net)}</b></div>
+ <small>${a.last ? "기타 자산·부채는 " + a.last + " 입력 잔액을 적용했어요." : "현재 저축만 반영돼요. 기타 자산과 부채를 입력해 주세요."}</small></section>`;
+    }
+    function editAssets() {
+      const a = assetSummary(),
+        values = [
+          a.opening,
+          db.balances?.[month]?.withdraw || 0,
+          a.other,
+          a.debt,
+        ];
+      popup(
+        title(month + " 자산 관리") +
+          `<form onsubmit="saveAssets(event)"><p class="muted space">시작 전 저축액은 모든 달에 공통으로 적용됩니다. 매달 저축한 금액은 가계부에서 자동으로 더해요.</p>
+ ${["기록 시작 전 저축액", "이번 달 저축 인출 합계", "기타 자산 잔액 (저축을 제외한 현금·주식·부동산 등)", "부채 잔액 (대출 등)"].map((name, i) => `<label for="bal${i}">${name}</label><input id="bal${i}" class=field inputmode=numeric maxlength=19 placeholder="0" value="${full(values[i])}" oninput="const v=this.value.replace(/[^0-9]/g,'');this.value=v?full(Number(v)):''">`).join("")}
+ <p class="muted space">기타 자산과 부채는 다음 입력까지 이월돼요. 가계부의 남은 금액은 자동으로 더하지 않으니 실제 잔액을 입력해 주세요.</p><button class="primary wide">저장하기</button></form>`,
+      );
+    }
+    function saveAssets(e) {
+      e.preventDefault();
+      const [opening, withdraw, other, debt] = [0, 1, 2, 3].map((i) =>
+        Number($("#bal" + i).value.replaceAll(",", "")),
+      );
+      const balances = { ...db.balances, [month]: { withdraw, other, debt } };
+      if (!validAssets({ opening, balances }))
+        return msg("금액은 15자리 이내로 입력해 주세요");
+      commit({ ...db, opening, balances }, "자산을 저장했어요");
+    }
+    function validAssets(d) {
+      const ok = (n) => Number.isSafeInteger(n) && n >= 0 && n < 1e15;
+      return (
+        (d.opening === undefined || ok(d.opening)) &&
+        (d.balances === undefined ||
+          (d.balances &&
+            typeof d.balances === "object" &&
+            !Array.isArray(d.balances) &&
+            Object.entries(d.balances).every(
+              ([m, b]) =>
+                /^\d{4}-(0[1-9]|1[0-2])$/.test(m) &&
+                b &&
+                ok(b.withdraw) &&
+                ok(b.other) &&
+                ok(b.debt),
+            )))
+      );
+    }
+
+    // South Korea public holidays, python-holidays 0.110, KR 1948–2050
+    // prettier-ignore
+    const holidays={"1948-01-01": "신정", "1948-01-02": "신정", "1948-01-03": "신정", "1948-03-01": "삼일절", "1948-05-10": "국회의원 선거일", "1948-07-17": "제헌절", "1948-07-20": "대통령 선거일", "1948-08-15": "광복절", "1948-09-17": "추석", "1948-10-03": "개천절", "1948-10-09": "한글날", "1948-12-15": "국제연합의 대한민국 정부 승인 경축 국민대회", "1948-12-25": "성탄절", "1949-01-01": "신정", "1949-01-02": "신정", "1949-01-03": "신정", "1949-03-01": "삼일절", "1949-04-05": "식목일", "1949-05-10": "5.10 제헌의회선거 1주년 기념일", "1949-07-05": "백범 김구 선생 국민장 영결식", "1949-07-17": "제헌절", "1949-08-15": "광복절", "1949-10-03": "개천절", "1949-10-06": "추석", "1949-10-09": "한글날", "1949-12-25": "성탄절", "1950-01-01": "신정", "1950-01-02": "신정", "1950-01-03": "신정", "1950-03-01": "삼일절", "1950-04-05": "식목일", "1950-05-30": "국회의원 선거일", "1950-06-21": "전몰군인 합동위령제", "1950-07-17": "제헌절", "1950-08-15": "광복절", "1950-09-26": "추석", "1950-10-03": "개천절", "1950-10-09": "한글날", "1950-10-24": "국제연합일", "1950-12-25": "성탄절", "1951-01-01": "신정", "1951-01-02": "신정", "1951-01-03": "신정", "1951-03-01": "삼일절", "1951-04-05": "식목일", "1951-05-16": "부통령 선거일", "1951-07-17": "제헌절", "1951-08-15": "광복절", "1951-09-15": "추석", "1951-10-03": "개천절", "1951-10-09": "한글날", "1951-10-24": "국제연합일", "1951-12-25": "성탄절", "1952-01-01": "신정", "1952-01-02": "신정", "1952-01-03": "신정", "1952-03-01": "삼일절", "1952-04-05": "식목일", "1952-04-25": "지방선거일", "1952-05-10": "지방선거일", "1952-07-17": "제헌절", "1952-08-05": "대통령 선거일", "1952-08-15": "광복절", "1952-10-03": "개천절 · 추석", "1952-10-09": "한글날", "1952-10-24": "국제연합일", "1952-12-25": "성탄절", "1953-01-01": "신정", "1953-01-02": "신정", "1953-01-03": "신정", "1953-03-01": "삼일절", "1953-04-05": "식목일", "1953-07-17": "제헌절", "1953-08-15": "광복절", "1953-09-22": "추석", "1953-10-03": "개천절", "1953-10-09": "한글날", "1953-10-24": "국제연합일", "1953-12-25": "성탄절", "1954-01-01": "신정", "1954-01-02": "신정", "1954-01-03": "신정", "1954-03-01": "삼일절", "1954-04-05": "식목일", "1954-05-20": "국회의원 선거일", "1954-07-17": "제헌절", "1954-08-15": "광복절", "1954-09-11": "추석", "1954-10-03": "개천절", "1954-10-09": "한글날", "1954-10-24": "국제연합일", "1954-12-25": "성탄절", "1955-01-01": "신정", "1955-01-02": "신정", "1955-01-03": "신정", "1955-03-01": "삼일절", "1955-04-05": "식목일", "1955-07-17": "제헌절", "1955-08-15": "광복절", "1955-09-30": "추석", "1955-10-03": "개천절", "1955-10-09": "한글날", "1955-10-24": "국제연합일", "1955-12-25": "성탄절", "1956-01-01": "신정", "1956-01-02": "신정", "1956-01-03": "신정", "1956-03-01": "삼일절", "1956-04-05": "식목일", "1956-05-15": "대통령 선거일", "1956-06-06": "현충일", "1956-07-17": "제헌절", "1956-08-08": "지방선거일", "1956-08-13": "지방선거일", "1956-08-15": "광복절", "1956-09-19": "추석", "1956-10-03": "개천절", "1956-10-09": "한글날", "1956-10-24": "국제연합일", "1956-12-25": "성탄절", "1957-01-01": "신정", "1957-01-02": "신정", "1957-01-03": "신정", "1957-03-01": "삼일절", "1957-03-26": "이승만 대통령 탄신일", "1957-04-05": "식목일", "1957-06-06": "현충일", "1957-07-17": "제헌절", "1957-08-15": "광복절", "1957-09-08": "추석", "1957-10-03": "개천절", "1957-10-09": "한글날", "1957-10-24": "국제연합일", "1957-12-25": "성탄절", "1958-01-01": "신정", "1958-01-02": "신정", "1958-01-03": "신정", "1958-03-01": "삼일절", "1958-03-26": "이승만 대통령 탄신일", "1958-04-05": "식목일", "1958-05-02": "국회의원 선거일", "1958-06-06": "현충일", "1958-07-17": "제헌절", "1958-08-15": "광복절", "1958-09-27": "추석", "1958-10-03": "개천절", "1958-10-09": "한글날", "1958-10-24": "국제연합일", "1958-12-25": "성탄절", "1959-01-01": "신정", "1959-01-02": "신정", "1959-01-03": "신정", "1959-03-01": "삼일절", "1959-03-26": "이승만 대통령 탄신일", "1959-04-05": "식목일", "1959-04-06": "식목일 대체공휴일", "1959-06-06": "현충일", "1959-07-17": "제헌절", "1959-08-15": "광복절", "1959-09-17": "추석", "1959-10-03": "개천절", "1959-10-09": "한글날", "1959-10-24": "국제연합일", "1959-12-25": "성탄절", "1960-01-01": "신정", "1960-01-02": "신정", "1960-01-03": "신정", "1960-03-01": "삼일절", "1960-03-15": "대통령 선거일", "1960-03-16": "사방의 날", "1960-03-26": "이승만 대통령 탄신일", "1960-06-06": "현충일", "1960-07-17": "제헌절", "1960-07-18": "제헌절 대체공휴일", "1960-07-29": "국회의원 선거일", "1960-08-12": "대통령 선거일", "1960-08-15": "광복절", "1960-10-01": "신정부 경축의 날", "1960-10-03": "개천절", "1960-10-05": "추석", "1960-10-09": "한글날", "1960-10-10": "한글날 대체공휴일", "1960-10-24": "국제연합일", "1960-12-12": "지방선거일", "1960-12-19": "지방선거일", "1960-12-25": "성탄절", "1960-12-26": "성탄절 대체공휴일 · 지방선거일", "1960-12-29": "지방선거일", "1961-01-01": "신정", "1961-01-02": "신정", "1961-01-03": "신정", "1961-03-01": "삼일절", "1961-04-05": "식목일", "1961-04-19": "4.19 혁명 기념일", "1961-06-06": "현충일", "1961-07-17": "제헌절", "1961-08-15": "광복절", "1961-09-24": "추석", "1961-10-03": "개천절", "1961-10-09": "한글날", "1961-10-24": "국제연합일", "1961-12-25": "성탄절", "1962-01-01": "신정", "1962-01-02": "신정", "1962-01-03": "신정", "1962-03-01": "삼일절", "1962-04-05": "식목일", "1962-04-19": "4.19 혁명 기념일", "1962-05-16": "5.16 군사혁명 기념일", "1962-06-06": "현충일", "1962-07-17": "제헌절", "1962-08-15": "광복절", "1962-09-13": "추석", "1962-10-03": "개천절", "1962-10-09": "한글날", "1962-10-24": "국제연합일", "1962-12-25": "성탄절", "1963-01-01": "신정", "1963-01-02": "신정", "1963-01-03": "신정", "1963-03-01": "삼일절", "1963-04-05": "식목일", "1963-04-19": "4.19 혁명 기념일", "1963-05-16": "5.16 군사혁명 기념일", "1963-06-06": "현충일", "1963-07-17": "제헌절", "1963-08-15": "광복절", "1963-10-02": "추석", "1963-10-03": "개천절", "1963-10-09": "한글날", "1963-10-15": "대통령 선거일", "1963-10-24": "국제연합일", "1963-11-26": "국회의원 선거일", "1963-12-17": "대통령 취임식", "1963-12-25": "성탄절", "1964-01-01": "신정", "1964-01-02": "신정", "1964-01-03": "신정", "1964-03-01": "삼일절", "1964-04-05": "식목일", "1964-06-06": "현충일", "1964-07-17": "제헌절", "1964-08-15": "광복절", "1964-09-20": "추석", "1964-10-03": "개천절", "1964-10-09": "한글날", "1964-10-24": "국제연합일", "1964-12-25": "성탄절", "1965-01-01": "신정", "1965-01-02": "신정", "1965-01-03": "신정", "1965-03-01": "삼일절", "1965-04-05": "식목일", "1965-06-06": "현충일", "1965-07-17": "제헌절", "1965-08-15": "광복절", "1965-09-10": "추석", "1965-10-03": "개천절", "1965-10-09": "한글날", "1965-10-24": "국제연합일", "1965-12-25": "성탄절", "1966-01-01": "신정", "1966-01-02": "신정", "1966-01-03": "신정", "1966-03-01": "삼일절", "1966-04-05": "식목일", "1966-06-06": "현충일", "1966-07-17": "제헌절", "1966-08-15": "광복절", "1966-09-29": "추석", "1966-10-01": "국군의 날", "1966-10-03": "개천절", "1966-10-09": "한글날", "1966-10-24": "국제연합일", "1966-12-25": "성탄절", "1967-01-01": "신정", "1967-01-02": "신정", "1967-01-03": "신정", "1967-01-04": "임시공휴일", "1967-03-01": "삼일절", "1967-04-05": "식목일", "1967-05-03": "대통령 선거일", "1967-06-06": "현충일", "1967-06-08": "국회의원 선거일", "1967-07-01": "대통령 취임식", "1967-07-17": "제헌절", "1967-08-15": "광복절", "1967-09-18": "추석", "1967-10-03": "개천절", "1967-10-09": "한글날", "1967-10-24": "국제연합일", "1967-12-25": "성탄절", "1968-01-01": "신정", "1968-01-02": "신정", "1968-01-03": "신정", "1968-03-01": "삼일절", "1968-04-05": "식목일", "1968-06-06": "현충일", "1968-07-17": "제헌절", "1968-08-15": "광복절", "1968-10-03": "개천절", "1968-10-06": "추석", "1968-10-09": "한글날", "1968-10-24": "국제연합일", "1968-12-25": "성탄절", "1969-01-01": "신정", "1969-01-02": "신정", "1969-01-03": "신정", "1969-03-01": "삼일절", "1969-04-05": "식목일", "1969-06-06": "현충일", "1969-07-17": "제헌절", "1969-07-21": "아폴로 11호 달 착륙 기념", "1969-08-15": "광복절", "1969-09-26": "추석", "1969-10-03": "개천절", "1969-10-09": "한글날", "1969-10-17": "삼선 헌법 개정 국민투표일", "1969-10-24": "국제연합일", "1969-12-25": "성탄절", "1970-01-01": "신정", "1970-01-02": "신정", "1970-01-03": "신정", "1970-03-01": "삼일절", "1970-04-05": "식목일", "1970-06-06": "현충일", "1970-07-17": "제헌절", "1970-08-15": "광복절", "1970-09-15": "추석", "1970-10-03": "개천절", "1970-10-09": "한글날", "1970-10-24": "국제연합일", "1970-12-25": "성탄절", "1971-01-01": "신정", "1971-01-02": "신정", "1971-01-03": "신정", "1971-03-01": "삼일절", "1971-04-05": "식목일", "1971-04-27": "대통령 선거일", "1971-05-25": "국회의원 선거일", "1971-06-06": "현충일", "1971-07-01": "대통령 취임식", "1971-07-17": "제헌절", "1971-08-15": "광복절", "1971-10-03": "개천절 · 추석", "1971-10-09": "한글날", "1971-10-24": "국제연합일", "1971-12-25": "성탄절", "1972-01-01": "신정", "1972-01-02": "신정", "1972-01-03": "신정", "1972-03-01": "삼일절", "1972-04-05": "식목일", "1972-06-06": "현충일", "1972-07-17": "제헌절", "1972-08-15": "광복절", "1972-09-22": "추석", "1972-10-03": "개천절", "1972-10-09": "한글날", "1972-10-24": "국제연합일", "1972-11-21": "유신헌법 국민투표일", "1972-12-15": "통일주체국민회의 선거일", "1972-12-23": "대통령 선거일", "1972-12-25": "성탄절", "1972-12-27": "대통령 취임식", "1973-01-01": "신정", "1973-01-02": "신정", "1973-01-03": "신정", "1973-02-27": "국회의원 선거일", "1973-03-01": "삼일절", "1973-04-05": "식목일", "1973-06-06": "현충일", "1973-07-17": "제헌절", "1973-08-15": "광복절", "1973-09-11": "추석", "1973-10-03": "개천절", "1973-10-09": "한글날", "1973-10-24": "국제연합일", "1973-12-25": "성탄절", "1974-01-01": "신정", "1974-01-02": "신정", "1974-01-03": "신정", "1974-03-01": "삼일절", "1974-04-05": "식목일", "1974-06-06": "현충일", "1974-07-17": "제헌절", "1974-08-15": "광복절", "1974-08-19": "대통령 영부인 육영수 여사 국민장 영결식", "1974-09-30": "추석", "1974-10-03": "개천절", "1974-10-09": "한글날", "1974-10-24": "국제연합일", "1974-12-25": "성탄절", "1975-01-01": "신정", "1975-01-02": "신정", "1975-01-03": "신정", "1975-02-12": "유신헌법 국민투표일", "1975-03-01": "삼일절", "1975-04-05": "식목일", "1975-05-05": "어린이날", "1975-05-18": "석가탄신일", "1975-06-06": "현충일", "1975-07-17": "제헌절", "1975-08-15": "광복절", "1975-09-20": "추석", "1975-10-03": "개천절", "1975-10-09": "한글날", "1975-10-24": "국제연합일", "1975-12-25": "성탄절", "1976-01-01": "신정", "1976-01-02": "신정", "1976-01-03": "신정", "1976-03-01": "삼일절", "1976-04-05": "식목일", "1976-05-05": "어린이날", "1976-05-06": "석가탄신일", "1976-06-06": "현충일", "1976-07-17": "제헌절", "1976-08-15": "광복절", "1976-09-08": "추석", "1976-10-01": "국군의 날", "1976-10-03": "개천절", "1976-10-09": "한글날", "1976-12-25": "성탄절", "1977-01-01": "신정", "1977-01-02": "신정", "1977-01-03": "신정", "1977-03-01": "삼일절", "1977-04-05": "식목일", "1977-05-05": "어린이날", "1977-05-25": "석가탄신일", "1977-06-06": "현충일", "1977-07-17": "제헌절", "1977-08-15": "광복절", "1977-09-27": "추석", "1977-10-01": "국군의 날", "1977-10-03": "개천절", "1977-10-09": "한글날", "1977-12-25": "성탄절", "1978-01-01": "신정", "1978-01-02": "신정", "1978-01-03": "신정", "1978-03-01": "삼일절", "1978-04-05": "식목일", "1978-05-05": "어린이날", "1978-05-14": "석가탄신일", "1978-05-18": "통일주체국민회의 선거일", "1978-06-06": "현충일", "1978-07-06": "대통령 선거일", "1978-07-17": "제헌절", "1978-08-15": "광복절", "1978-09-17": "추석", "1978-10-01": "국군의 날", "1978-10-03": "개천절", "1978-10-09": "한글날", "1978-12-12": "국회의원 선거일", "1978-12-25": "성탄절", "1978-12-27": "대통령 취임식", "1979-01-01": "신정", "1979-01-02": "신정", "1979-01-03": "신정", "1979-03-01": "삼일절", "1979-04-05": "식목일", "1979-05-03": "석가탄신일", "1979-05-05": "어린이날", "1979-06-06": "현충일", "1979-07-17": "제헌절", "1979-08-15": "광복절", "1979-10-01": "국군의 날", "1979-10-03": "개천절", "1979-10-05": "추석", "1979-10-09": "한글날", "1979-11-03": "박정희 대통령 국장 영결식", "1979-12-06": "대통령 선거일", "1979-12-21": "대통령 취임식", "1979-12-25": "성탄절", "1980-01-01": "신정", "1980-01-02": "신정", "1980-01-03": "신정", "1980-03-01": "삼일절", "1980-04-05": "식목일", "1980-05-05": "어린이날", "1980-05-21": "석가탄신일", "1980-06-06": "현충일", "1980-07-17": "제헌절", "1980-08-15": "광복절", "1980-08-27": "대통령 선거일", "1980-09-01": "대통령 취임식", "1980-09-23": "추석", "1980-10-01": "국군의 날", "1980-10-03": "개천절", "1980-10-09": "한글날", "1980-10-22": "제5공화국 헌법 개정 국민투표일", "1980-12-25": "성탄절", "1981-01-01": "신정", "1981-01-02": "신정", "1981-01-03": "신정", "1981-02-11": "선거를 위한 선거인단 선일", "1981-02-25": "대통령 선거일", "1981-03-01": "삼일절", "1981-03-03": "대통령 취임식", "1981-03-25": "국회의원 선거일", "1981-04-05": "식목일", "1981-05-05": "어린이날", "1981-05-11": "석가탄신일", "1981-06-06": "현충일", "1981-07-17": "제헌절", "1981-08-15": "광복절", "1981-09-12": "추석", "1981-10-01": "국군의 날", "1981-10-03": "개천절", "1981-10-09": "한글날", "1981-12-25": "성탄절", "1982-01-01": "신정", "1982-01-02": "신정", "1982-01-03": "신정", "1982-03-01": "삼일절", "1982-04-05": "식목일", "1982-05-01": "석가탄신일", "1982-05-05": "어린이날", "1982-06-06": "현충일", "1982-07-17": "제헌절", "1982-08-15": "광복절", "1982-10-01": "국군의 날 · 추석", "1982-10-02": "임시공휴일", "1982-10-03": "개천절", "1982-10-09": "한글날", "1982-12-25": "성탄절", "1983-01-01": "신정", "1983-01-02": "신정", "1983-01-03": "신정", "1983-03-01": "삼일절", "1983-04-05": "식목일", "1983-05-05": "어린이날", "1983-05-20": "석가탄신일", "1983-06-06": "현충일", "1983-07-17": "제헌절", "1983-08-15": "광복절", "1983-09-21": "추석", "1983-10-01": "국군의 날", "1983-10-03": "개천절", "1983-10-09": "한글날", "1983-12-25": "성탄절", "1984-01-01": "신정", "1984-01-02": "신정", "1984-01-03": "신정", "1984-03-01": "삼일절", "1984-04-05": "식목일", "1984-05-05": "어린이날", "1984-05-08": "석가탄신일", "1984-06-06": "현충일", "1984-07-17": "제헌절", "1984-08-15": "광복절", "1984-09-10": "추석", "1984-10-01": "국군의 날", "1984-10-03": "개천절", "1984-10-09": "한글날", "1984-12-25": "성탄절", "1985-01-01": "신정", "1985-01-02": "신정", "1985-01-03": "신정", "1985-02-12": "국회의원 선거일", "1985-02-20": "민속의 날", "1985-03-01": "삼일절", "1985-04-05": "식목일", "1985-05-05": "어린이날", "1985-05-27": "석가탄신일", "1985-06-06": "현충일", "1985-07-17": "제헌절", "1985-08-15": "광복절", "1985-09-29": "추석", "1985-10-01": "국군의 날", "1985-10-03": "개천절", "1985-10-09": "한글날", "1985-12-25": "성탄절", "1986-01-01": "신정", "1986-01-02": "신정", "1986-01-03": "신정", "1986-02-09": "민속의 날", "1986-03-01": "삼일절", "1986-04-05": "식목일", "1986-05-05": "어린이날", "1986-05-16": "석가탄신일", "1986-06-06": "현충일", "1986-07-17": "제헌절", "1986-08-15": "광복절", "1986-09-18": "추석", "1986-09-19": "추석 다음날", "1986-10-01": "국군의 날", "1986-10-03": "개천절", "1986-10-09": "한글날", "1986-12-25": "성탄절", "1987-01-01": "신정", "1987-01-02": "신정", "1987-01-03": "신정", "1987-01-29": "민속의 날", "1987-03-01": "삼일절", "1987-04-05": "식목일", "1987-05-05": "석가탄신일 · 어린이날", "1987-06-06": "현충일", "1987-07-17": "제헌절", "1987-08-15": "광복절", "1987-10-01": "국군의 날", "1987-10-03": "개천절", "1987-10-07": "추석", "1987-10-08": "추석 다음날", "1987-10-09": "한글날", "1987-10-27": "제6공화국 헌법 개정 국민투표일", "1987-12-16": "대통령 선거일", "1987-12-25": "성탄절", "1988-01-01": "신정", "1988-01-02": "신정", "1988-01-03": "신정", "1988-02-18": "민속의 날", "1988-02-25": "대통령 취임식", "1988-03-01": "삼일절", "1988-04-05": "식목일", "1988-04-26": "국회의원 선거일", "1988-05-05": "어린이날", "1988-05-23": "석가탄신일", "1988-06-06": "현충일", "1988-07-17": "제헌절", "1988-08-15": "광복절", "1988-09-17": "1988 서울 올림픽 개막식", "1988-09-25": "추석", "1988-09-26": "추석 다음날", "1988-10-01": "국군의 날", "1988-10-03": "개천절", "1988-10-09": "한글날", "1988-12-25": "성탄절", "1989-01-01": "신정", "1989-01-02": "신정", "1989-01-03": "신정", "1989-02-05": "설날 전날", "1989-02-06": "설날", "1989-02-07": "설날 다음날", "1989-03-01": "삼일절", "1989-04-05": "식목일", "1989-05-05": "어린이날", "1989-05-12": "석가탄신일", "1989-06-06": "현충일", "1989-07-17": "제헌절", "1989-08-15": "광복절", "1989-09-13": "추석 전날", "1989-09-14": "추석", "1989-09-15": "추석 다음날", "1989-10-01": "국군의 날", "1989-10-02": "국군의 날 대체공휴일", "1989-10-03": "개천절", "1989-10-09": "한글날", "1989-12-25": "성탄절", "1990-01-01": "신정", "1990-01-02": "신정", "1990-01-26": "설날 전날", "1990-01-27": "설날", "1990-01-28": "설날 다음날", "1990-03-01": "삼일절", "1990-04-05": "식목일", "1990-05-02": "석가탄신일", "1990-05-05": "어린이날", "1990-06-06": "현충일", "1990-07-17": "제헌절", "1990-08-15": "광복절", "1990-10-01": "국군의 날", "1990-10-02": "추석 전날", "1990-10-03": "개천절 · 추석", "1990-10-04": "추석 다음날", "1990-10-09": "한글날", "1990-12-25": "성탄절", "1991-01-01": "신정", "1991-01-02": "신정", "1991-02-14": "설날 전날", "1991-02-15": "설날", "1991-02-16": "설날 다음날", "1991-03-01": "삼일절", "1991-03-26": "지방선거일", "1991-04-05": "식목일", "1991-05-05": "어린이날", "1991-05-21": "석가탄신일", "1991-06-06": "현충일", "1991-06-20": "지방선거일", "1991-07-17": "제헌절", "1991-08-15": "광복절", "1991-09-21": "추석 전날", "1991-09-22": "추석", "1991-09-23": "추석 다음날", "1991-10-03": "개천절", "1991-12-25": "성탄절", "1992-01-01": "신정", "1992-01-02": "신정", "1992-02-03": "설날 전날", "1992-02-04": "설날", "1992-02-05": "설날 다음날", "1992-03-01": "삼일절", "1992-03-24": "국회의원 선거일", "1992-04-05": "식목일", "1992-05-05": "어린이날", "1992-05-10": "석가탄신일", "1992-06-06": "현충일", "1992-07-17": "제헌절", "1992-08-15": "광복절", "1992-09-10": "추석 전날", "1992-09-11": "추석", "1992-09-12": "추석 다음날", "1992-10-03": "개천절", "1992-12-18": "대통령 선거일", "1992-12-25": "성탄절", "1993-01-01": "신정", "1993-01-02": "신정", "1993-01-22": "설날 전날", "1993-01-23": "설날", "1993-01-24": "설날 다음날", "1993-03-01": "삼일절", "1993-04-05": "식목일", "1993-05-05": "어린이날", "1993-05-28": "석가탄신일", "1993-06-06": "현충일", "1993-07-17": "제헌절", "1993-08-15": "광복절", "1993-09-29": "추석 전날", "1993-09-30": "추석", "1993-10-01": "추석 다음날", "1993-10-03": "개천절", "1993-12-25": "성탄절", "1994-01-01": "신정", "1994-01-02": "신정", "1994-02-09": "설날 전날", "1994-02-10": "설날", "1994-02-11": "설날 다음날", "1994-03-01": "삼일절", "1994-04-05": "식목일", "1994-05-05": "어린이날", "1994-05-18": "석가탄신일", "1994-06-06": "현충일", "1994-07-17": "제헌절", "1994-08-15": "광복절", "1994-09-19": "추석 전날", "1994-09-20": "추석", "1994-09-21": "추석 다음날", "1994-10-03": "개천절", "1994-12-25": "성탄절", "1995-01-01": "신정", "1995-01-02": "신정", "1995-01-30": "설날 전날", "1995-01-31": "설날", "1995-02-01": "설날 다음날", "1995-03-01": "삼일절", "1995-04-05": "식목일", "1995-05-05": "어린이날", "1995-05-07": "석가탄신일", "1995-06-06": "현충일", "1995-06-27": "지방선거일", "1995-07-17": "제헌절", "1995-08-15": "광복절", "1995-09-08": "추석 전날", "1995-09-09": "추석", "1995-09-10": "추석 다음날", "1995-10-03": "개천절", "1995-12-25": "성탄절", "1996-01-01": "신정", "1996-01-02": "신정", "1996-02-18": "설날 전날", "1996-02-19": "설날", "1996-02-20": "설날 다음날", "1996-03-01": "삼일절", "1996-04-05": "식목일", "1996-04-11": "국회의원 선거일", "1996-05-05": "어린이날", "1996-05-24": "석가탄신일", "1996-06-06": "현충일", "1996-07-17": "제헌절", "1996-08-15": "광복절", "1996-09-26": "추석 전날", "1996-09-27": "추석", "1996-09-28": "추석 다음날", "1996-10-03": "개천절", "1996-12-25": "성탄절", "1997-01-01": "신정", "1997-01-02": "신정", "1997-02-07": "설날 전날", "1997-02-08": "설날", "1997-02-09": "설날 다음날", "1997-03-01": "삼일절", "1997-04-05": "식목일", "1997-05-05": "어린이날", "1997-05-14": "석가탄신일", "1997-06-06": "현충일", "1997-07-17": "제헌절", "1997-08-15": "광복절", "1997-09-15": "추석 전날", "1997-09-16": "추석", "1997-09-17": "추석 다음날", "1997-10-03": "개천절", "1997-12-18": "대통령 선거일", "1997-12-25": "성탄절", "1998-01-01": "신정", "1998-01-02": "신정", "1998-01-27": "설날 전날", "1998-01-28": "설날", "1998-01-29": "설날 다음날", "1998-03-01": "삼일절", "1998-04-05": "식목일", "1998-05-03": "석가탄신일", "1998-05-05": "어린이날", "1998-06-04": "지방선거일", "1998-06-06": "현충일", "1998-07-17": "제헌절", "1998-08-15": "광복절", "1998-10-03": "개천절", "1998-10-04": "추석 전날", "1998-10-05": "추석", "1998-10-06": "추석 다음날", "1998-12-25": "성탄절", "1999-01-01": "신정", "1999-02-15": "설날 전날", "1999-02-16": "설날", "1999-02-17": "설날 다음날", "1999-03-01": "삼일절", "1999-04-05": "식목일", "1999-05-05": "어린이날", "1999-05-22": "석가탄신일", "1999-06-06": "현충일", "1999-07-17": "제헌절", "1999-08-15": "광복절", "1999-09-23": "추석 전날", "1999-09-24": "추석", "1999-09-25": "추석 다음날", "1999-10-03": "개천절", "1999-12-25": "성탄절", "2000-01-01": "신정", "2000-02-04": "설날 전날", "2000-02-05": "설날", "2000-02-06": "설날 다음날", "2000-03-01": "삼일절", "2000-04-05": "식목일", "2000-04-13": "국회의원 선거일", "2000-05-05": "어린이날", "2000-05-11": "석가탄신일", "2000-06-06": "현충일", "2000-07-17": "제헌절", "2000-08-15": "광복절", "2000-09-11": "추석 전날", "2000-09-12": "추석", "2000-09-13": "추석 다음날", "2000-10-03": "개천절", "2000-12-25": "성탄절", "2001-01-01": "신정", "2001-01-23": "설날 전날", "2001-01-24": "설날", "2001-01-25": "설날 다음날", "2001-03-01": "삼일절", "2001-04-05": "식목일", "2001-05-01": "석가탄신일", "2001-05-05": "어린이날", "2001-06-06": "현충일", "2001-07-17": "제헌절", "2001-08-15": "광복절", "2001-09-30": "추석 전날", "2001-10-01": "추석", "2001-10-02": "추석 다음날", "2001-10-03": "개천절", "2001-12-25": "성탄절", "2002-01-01": "신정", "2002-02-11": "설날 전날", "2002-02-12": "설날", "2002-02-13": "설날 다음날", "2002-03-01": "삼일절", "2002-04-05": "식목일", "2002-05-05": "어린이날", "2002-05-19": "석가탄신일", "2002-06-06": "현충일", "2002-06-13": "지방선거일", "2002-07-01": "2002년 한일 월드컵 대표팀 4강 진출", "2002-07-17": "제헌절", "2002-08-15": "광복절", "2002-09-20": "추석 전날", "2002-09-21": "추석", "2002-09-22": "추석 다음날", "2002-10-03": "개천절", "2002-12-19": "대통령 선거일", "2002-12-25": "성탄절", "2003-01-01": "신정", "2003-01-31": "설날 전날", "2003-02-01": "설날", "2003-02-02": "설날 다음날", "2003-03-01": "삼일절", "2003-04-05": "식목일", "2003-05-05": "어린이날", "2003-05-08": "석가탄신일", "2003-06-06": "현충일", "2003-07-17": "제헌절", "2003-08-15": "광복절", "2003-09-10": "추석 전날", "2003-09-11": "추석", "2003-09-12": "추석 다음날", "2003-10-03": "개천절", "2003-12-25": "성탄절", "2004-01-01": "신정", "2004-01-21": "설날 전날", "2004-01-22": "설날", "2004-01-23": "설날 다음날", "2004-03-01": "삼일절", "2004-04-05": "식목일", "2004-04-15": "국회의원 선거일", "2004-05-05": "어린이날", "2004-05-26": "석가탄신일", "2004-06-06": "현충일", "2004-07-17": "제헌절", "2004-08-15": "광복절", "2004-09-27": "추석 전날", "2004-09-28": "추석", "2004-09-29": "추석 다음날", "2004-10-03": "개천절", "2004-12-25": "성탄절", "2005-01-01": "신정", "2005-02-08": "설날 전날", "2005-02-09": "설날", "2005-02-10": "설날 다음날", "2005-03-01": "삼일절", "2005-04-05": "식목일", "2005-05-05": "어린이날", "2005-05-15": "석가탄신일", "2005-06-06": "현충일", "2005-07-17": "제헌절", "2005-08-15": "광복절", "2005-09-17": "추석 전날", "2005-09-18": "추석", "2005-09-19": "추석 다음날", "2005-10-03": "개천절", "2005-12-25": "성탄절", "2006-01-01": "신정", "2006-01-28": "설날 전날", "2006-01-29": "설날", "2006-01-30": "설날 다음날", "2006-03-01": "삼일절", "2006-05-05": "석가탄신일 · 어린이날", "2006-05-31": "지방선거일", "2006-06-06": "현충일", "2006-07-17": "제헌절", "2006-08-15": "광복절", "2006-10-03": "개천절", "2006-10-05": "추석 전날", "2006-10-06": "추석", "2006-10-07": "추석 다음날", "2006-12-25": "성탄절", "2007-01-01": "신정", "2007-02-17": "설날 전날", "2007-02-18": "설날", "2007-02-19": "설날 다음날", "2007-03-01": "삼일절", "2007-05-05": "어린이날", "2007-05-24": "석가탄신일", "2007-06-06": "현충일", "2007-07-17": "제헌절", "2007-08-15": "광복절", "2007-09-24": "추석 전날", "2007-09-25": "추석", "2007-09-26": "추석 다음날", "2007-10-03": "개천절", "2007-12-19": "대통령 선거일", "2007-12-25": "성탄절", "2008-01-01": "신정", "2008-02-06": "설날 전날", "2008-02-07": "설날", "2008-02-08": "설날 다음날", "2008-03-01": "삼일절", "2008-04-09": "국회의원 선거일", "2008-05-05": "어린이날", "2008-05-12": "석가탄신일", "2008-06-06": "현충일", "2008-08-15": "광복절", "2008-09-13": "추석 전날", "2008-09-14": "추석", "2008-09-15": "추석 다음날", "2008-10-03": "개천절", "2008-12-25": "성탄절", "2009-01-01": "신정", "2009-01-25": "설날 전날", "2009-01-26": "설날", "2009-01-27": "설날 다음날", "2009-03-01": "삼일절", "2009-05-02": "석가탄신일", "2009-05-05": "어린이날", "2009-06-06": "현충일", "2009-08-15": "광복절", "2009-10-02": "추석 전날", "2009-10-03": "개천절 · 추석", "2009-10-04": "추석 다음날", "2009-12-25": "성탄절", "2010-01-01": "신정", "2010-02-13": "설날 전날", "2010-02-14": "설날", "2010-02-15": "설날 다음날", "2010-03-01": "삼일절", "2010-05-05": "어린이날", "2010-05-21": "석가탄신일", "2010-06-02": "지방선거일", "2010-06-06": "현충일", "2010-08-15": "광복절", "2010-09-21": "추석 전날", "2010-09-22": "추석", "2010-09-23": "추석 다음날", "2010-10-03": "개천절", "2010-12-25": "성탄절", "2011-01-01": "신정", "2011-02-02": "설날 전날", "2011-02-03": "설날", "2011-02-04": "설날 다음날", "2011-03-01": "삼일절", "2011-05-05": "어린이날", "2011-05-10": "석가탄신일", "2011-06-06": "현충일", "2011-08-15": "광복절", "2011-09-11": "추석 전날", "2011-09-12": "추석", "2011-09-13": "추석 다음날", "2011-10-03": "개천절", "2011-12-25": "성탄절", "2012-01-01": "신정", "2012-01-22": "설날 전날", "2012-01-23": "설날", "2012-01-24": "설날 다음날", "2012-03-01": "삼일절", "2012-04-11": "국회의원 선거일", "2012-05-05": "어린이날", "2012-05-28": "석가탄신일", "2012-06-06": "현충일", "2012-08-15": "광복절", "2012-09-29": "추석 전날", "2012-09-30": "추석", "2012-10-01": "추석 다음날", "2012-10-03": "개천절", "2012-12-19": "대통령 선거일", "2012-12-25": "성탄절", "2013-01-01": "신정", "2013-02-09": "설날 전날", "2013-02-10": "설날", "2013-02-11": "설날 다음날", "2013-03-01": "삼일절", "2013-05-05": "어린이날", "2013-05-17": "석가탄신일", "2013-06-06": "현충일", "2013-08-15": "광복절", "2013-09-18": "추석 전날", "2013-09-19": "추석", "2013-09-20": "추석 다음날", "2013-10-03": "개천절", "2013-10-09": "한글날", "2013-12-25": "성탄절", "2014-01-01": "신정", "2014-01-30": "설날 전날", "2014-01-31": "설날", "2014-02-01": "설날 다음날", "2014-03-01": "삼일절", "2014-05-05": "어린이날", "2014-05-06": "석가탄신일", "2014-06-04": "지방선거일", "2014-06-06": "현충일", "2014-08-15": "광복절", "2014-09-07": "추석 전날", "2014-09-08": "추석", "2014-09-09": "추석 다음날", "2014-09-10": "추석 대체공휴일", "2014-10-03": "개천절", "2014-10-09": "한글날", "2014-12-25": "성탄절", "2015-01-01": "신정", "2015-02-18": "설날 전날", "2015-02-19": "설날", "2015-02-20": "설날 다음날", "2015-03-01": "삼일절", "2015-05-05": "어린이날", "2015-05-25": "석가탄신일", "2015-06-06": "현충일", "2015-08-14": "임시공휴일", "2015-08-15": "광복절", "2015-09-26": "추석 전날", "2015-09-27": "추석", "2015-09-28": "추석 다음날", "2015-09-29": "추석 대체공휴일", "2015-10-03": "개천절", "2015-10-09": "한글날", "2015-12-25": "성탄절", "2016-01-01": "신정", "2016-02-07": "설날 전날", "2016-02-08": "설날", "2016-02-09": "설날 다음날", "2016-02-10": "설날 대체공휴일", "2016-03-01": "삼일절", "2016-04-13": "국회의원 선거일", "2016-05-05": "어린이날", "2016-05-06": "임시공휴일", "2016-05-14": "석가탄신일", "2016-06-06": "현충일", "2016-08-15": "광복절", "2016-09-14": "추석 전날", "2016-09-15": "추석", "2016-09-16": "추석 다음날", "2016-10-03": "개천절", "2016-10-09": "한글날", "2016-12-25": "성탄절", "2017-01-01": "신정", "2017-01-27": "설날 전날", "2017-01-28": "설날", "2017-01-29": "설날 다음날", "2017-01-30": "설날 대체공휴일", "2017-03-01": "삼일절", "2017-05-03": "부처님오신날", "2017-05-05": "어린이날", "2017-05-09": "대통령 선거일", "2017-06-06": "현충일", "2017-08-15": "광복절", "2017-10-02": "임시공휴일", "2017-10-03": "개천절 · 추석 전날", "2017-10-04": "추석", "2017-10-05": "추석 다음날", "2017-10-06": "추석 대체공휴일", "2017-10-09": "한글날", "2017-12-25": "성탄절", "2018-01-01": "신정", "2018-02-15": "설날 전날", "2018-02-16": "설날", "2018-02-17": "설날 다음날", "2018-03-01": "삼일절", "2018-05-05": "어린이날", "2018-05-07": "어린이날 대체공휴일", "2018-05-22": "부처님오신날", "2018-06-06": "현충일", "2018-06-13": "지방선거일", "2018-08-15": "광복절", "2018-09-23": "추석 전날", "2018-09-24": "추석", "2018-09-25": "추석 다음날", "2018-09-26": "추석 대체공휴일", "2018-10-03": "개천절", "2018-10-09": "한글날", "2018-12-25": "성탄절", "2019-01-01": "신정", "2019-02-04": "설날 전날", "2019-02-05": "설날", "2019-02-06": "설날 다음날", "2019-03-01": "삼일절", "2019-05-05": "어린이날", "2019-05-06": "어린이날 대체공휴일", "2019-05-12": "부처님오신날", "2019-06-06": "현충일", "2019-08-15": "광복절", "2019-09-12": "추석 전날", "2019-09-13": "추석", "2019-09-14": "추석 다음날", "2019-10-03": "개천절", "2019-10-09": "한글날", "2019-12-25": "성탄절", "2020-01-01": "신정", "2020-01-24": "설날 전날", "2020-01-25": "설날", "2020-01-26": "설날 다음날", "2020-01-27": "설날 대체공휴일", "2020-03-01": "삼일절", "2020-04-15": "국회의원 선거일", "2020-04-30": "부처님오신날", "2020-05-05": "어린이날", "2020-06-06": "현충일", "2020-08-15": "광복절", "2020-08-17": "임시공휴일", "2020-09-30": "추석 전날", "2020-10-01": "추석", "2020-10-02": "추석 다음날", "2020-10-03": "개천절", "2020-10-09": "한글날", "2020-12-25": "성탄절", "2021-01-01": "신정", "2021-02-11": "설날 전날", "2021-02-12": "설날", "2021-02-13": "설날 다음날", "2021-03-01": "삼일절", "2021-05-05": "어린이날", "2021-05-19": "부처님오신날", "2021-06-06": "현충일", "2021-08-15": "광복절", "2021-08-16": "광복절 대체공휴일", "2021-09-20": "추석 전날", "2021-09-21": "추석", "2021-09-22": "추석 다음날", "2021-10-03": "개천절", "2021-10-04": "개천절 대체공휴일", "2021-10-09": "한글날", "2021-10-11": "한글날 대체공휴일", "2021-12-25": "성탄절", "2022-01-01": "신정", "2022-01-31": "설날 전날", "2022-02-01": "설날", "2022-02-02": "설날 다음날", "2022-03-01": "삼일절", "2022-03-09": "대통령 선거일", "2022-05-05": "어린이날", "2022-05-08": "부처님오신날", "2022-06-01": "지방선거일", "2022-06-06": "현충일", "2022-08-15": "광복절", "2022-09-09": "추석 전날", "2022-09-10": "추석", "2022-09-11": "추석 다음날", "2022-09-12": "추석 대체공휴일", "2022-10-03": "개천절", "2022-10-09": "한글날", "2022-10-10": "한글날 대체공휴일", "2022-12-25": "성탄절", "2023-01-01": "신정", "2023-01-21": "설날 전날", "2023-01-22": "설날", "2023-01-23": "설날 다음날", "2023-01-24": "설날 대체공휴일", "2023-03-01": "삼일절", "2023-05-05": "어린이날", "2023-05-27": "부처님오신날", "2023-05-29": "부처님오신날 대체공휴일", "2023-06-06": "현충일", "2023-08-15": "광복절", "2023-09-28": "추석 전날", "2023-09-29": "추석", "2023-09-30": "추석 다음날", "2023-10-02": "임시공휴일", "2023-10-03": "개천절", "2023-10-09": "한글날", "2023-12-25": "성탄절", "2024-01-01": "신정", "2024-02-09": "설날 전날", "2024-02-10": "설날", "2024-02-11": "설날 다음날", "2024-02-12": "설날 대체공휴일", "2024-03-01": "삼일절", "2024-04-10": "국회의원 선거일", "2024-05-05": "어린이날", "2024-05-06": "어린이날 대체공휴일", "2024-05-15": "부처님오신날", "2024-06-06": "현충일", "2024-08-15": "광복절", "2024-09-16": "추석 전날", "2024-09-17": "추석", "2024-09-18": "추석 다음날", "2024-10-01": "국군의 날", "2024-10-03": "개천절", "2024-10-09": "한글날", "2024-12-25": "성탄절", "2025-01-01": "신정", "2025-01-27": "임시공휴일", "2025-01-28": "설날 전날", "2025-01-29": "설날", "2025-01-30": "설날 다음날", "2025-03-01": "삼일절", "2025-03-03": "삼일절 대체공휴일", "2025-05-05": "부처님오신날 · 어린이날", "2025-05-06": "부처님오신날 대체공휴일 · 어린이날 대체공휴일", "2025-06-03": "대통령 선거일", "2025-06-06": "현충일", "2025-08-15": "광복절", "2025-10-03": "개천절", "2025-10-05": "추석 전날", "2025-10-06": "추석", "2025-10-07": "추석 다음날", "2025-10-08": "추석 대체공휴일", "2025-10-09": "한글날", "2025-12-25": "성탄절", "2026-01-01": "신정", "2026-02-16": "설날 전날", "2026-02-17": "설날", "2026-02-18": "설날 다음날", "2026-03-01": "삼일절", "2026-03-02": "삼일절 대체공휴일", "2026-05-01": "노동절", "2026-05-05": "어린이날", "2026-05-24": "부처님오신날", "2026-05-25": "부처님오신날 대체공휴일", "2026-06-03": "지방선거일", "2026-06-06": "현충일", "2026-07-17": "제헌절", "2026-08-15": "광복절", "2026-08-17": "광복절 대체공휴일", "2026-09-24": "추석 전날", "2026-09-25": "추석", "2026-09-26": "추석 다음날", "2026-10-03": "개천절", "2026-10-05": "개천절 대체공휴일", "2026-10-09": "한글날", "2026-12-25": "성탄절", "2027-01-01": "신정", "2027-02-06": "설날 전날", "2027-02-07": "설날", "2027-02-08": "설날 다음날", "2027-02-09": "설날 대체공휴일", "2027-03-01": "삼일절", "2027-05-01": "노동절", "2027-05-03": "노동절 대체공휴일", "2027-05-05": "어린이날", "2027-05-13": "부처님오신날", "2027-06-06": "현충일", "2027-07-17": "제헌절", "2027-07-19": "제헌절 대체공휴일", "2027-08-15": "광복절", "2027-08-16": "광복절 대체공휴일", "2027-09-14": "추석 전날", "2027-09-15": "추석", "2027-09-16": "추석 다음날", "2027-10-03": "개천절", "2027-10-04": "개천절 대체공휴일", "2027-10-09": "한글날", "2027-10-11": "한글날 대체공휴일", "2027-12-25": "성탄절", "2027-12-27": "성탄절 대체공휴일", "2028-01-01": "신정", "2028-01-26": "설날 전날", "2028-01-27": "설날", "2028-01-28": "설날 다음날", "2028-03-01": "삼일절", "2028-04-12": "국회의원 선거일", "2028-05-01": "노동절", "2028-05-02": "부처님오신날", "2028-05-05": "어린이날", "2028-06-06": "현충일", "2028-07-17": "제헌절", "2028-08-15": "광복절", "2028-10-02": "추석 전날", "2028-10-03": "개천절 · 추석", "2028-10-04": "추석 다음날", "2028-10-05": "추석 대체공휴일", "2028-10-09": "한글날", "2028-12-25": "성탄절", "2029-01-01": "신정", "2029-02-12": "설날 전날", "2029-02-13": "설날", "2029-02-14": "설날 다음날", "2029-03-01": "삼일절", "2029-05-01": "노동절", "2029-05-05": "어린이날", "2029-05-07": "어린이날 대체공휴일", "2029-05-20": "부처님오신날", "2029-05-21": "부처님오신날 대체공휴일", "2029-06-06": "현충일", "2029-07-17": "제헌절", "2029-08-15": "광복절", "2029-09-21": "추석 전날", "2029-09-22": "추석", "2029-09-23": "추석 다음날", "2029-09-24": "추석 대체공휴일", "2029-10-03": "개천절", "2029-10-09": "한글날", "2029-12-25": "성탄절", "2030-01-01": "신정", "2030-02-02": "설날 전날", "2030-02-03": "설날", "2030-02-04": "설날 다음날", "2030-02-05": "설날 대체공휴일", "2030-03-01": "삼일절", "2030-03-27": "대통령 선거일", "2030-05-01": "노동절", "2030-05-05": "어린이날", "2030-05-06": "어린이날 대체공휴일", "2030-05-09": "부처님오신날", "2030-06-06": "현충일", "2030-06-12": "지방선거일", "2030-07-17": "제헌절", "2030-08-15": "광복절", "2030-09-11": "추석 전날", "2030-09-12": "추석", "2030-09-13": "추석 다음날", "2030-10-03": "개천절", "2030-10-09": "한글날", "2030-12-25": "성탄절", "2031-01-01": "신정", "2031-01-22": "설날 전날", "2031-01-23": "설날", "2031-01-24": "설날 다음날", "2031-03-01": "삼일절", "2031-03-03": "삼일절 대체공휴일", "2031-05-01": "노동절", "2031-05-05": "어린이날", "2031-05-28": "부처님오신날", "2031-06-06": "현충일", "2031-07-17": "제헌절", "2031-08-15": "광복절", "2031-09-30": "추석 전날", "2031-10-01": "추석", "2031-10-02": "추석 다음날", "2031-10-03": "개천절", "2031-10-09": "한글날", "2031-12-25": "성탄절", "2032-01-01": "신정", "2032-02-10": "설날 전날", "2032-02-11": "설날", "2032-02-12": "설날 다음날", "2032-03-01": "삼일절", "2032-04-14": "국회의원 선거일", "2032-05-01": "노동절", "2032-05-03": "노동절 대체공휴일", "2032-05-05": "어린이날", "2032-05-16": "부처님오신날", "2032-05-17": "부처님오신날 대체공휴일", "2032-06-06": "현충일", "2032-07-17": "제헌절", "2032-07-19": "제헌절 대체공휴일", "2032-08-15": "광복절", "2032-08-16": "광복절 대체공휴일", "2032-09-18": "추석 전날", "2032-09-19": "추석", "2032-09-20": "추석 다음날", "2032-09-21": "추석 대체공휴일", "2032-10-03": "개천절", "2032-10-04": "개천절 대체공휴일", "2032-10-09": "한글날", "2032-10-11": "한글날 대체공휴일", "2032-12-25": "성탄절", "2032-12-27": "성탄절 대체공휴일", "2033-01-01": "신정", "2033-01-30": "설날 전날", "2033-01-31": "설날", "2033-02-01": "설날 다음날", "2033-02-02": "설날 대체공휴일", "2033-03-01": "삼일절", "2033-05-01": "노동절", "2033-05-02": "노동절 대체공휴일", "2033-05-05": "어린이날", "2033-05-06": "부처님오신날", "2033-06-06": "현충일", "2033-07-17": "제헌절", "2033-07-18": "제헌절 대체공휴일", "2033-08-15": "광복절", "2033-09-07": "추석 전날", "2033-09-08": "추석", "2033-09-09": "추석 다음날", "2033-10-03": "개천절", "2033-10-09": "한글날", "2033-10-10": "한글날 대체공휴일", "2033-12-25": "성탄절", "2033-12-26": "성탄절 대체공휴일", "2034-01-01": "신정", "2034-02-18": "설날 전날", "2034-02-19": "설날", "2034-02-20": "설날 다음날", "2034-02-21": "설날 대체공휴일", "2034-03-01": "삼일절", "2034-05-01": "노동절", "2034-05-05": "어린이날", "2034-05-25": "부처님오신날", "2034-05-31": "지방선거일", "2034-06-06": "현충일", "2034-07-17": "제헌절", "2034-08-15": "광복절", "2034-09-26": "추석 전날", "2034-09-27": "추석", "2034-09-28": "추석 다음날", "2034-10-03": "개천절", "2034-10-09": "한글날", "2034-12-25": "성탄절", "2035-01-01": "신정", "2035-02-07": "설날 전날", "2035-02-08": "설날", "2035-02-09": "설날 다음날", "2035-03-01": "삼일절", "2035-03-28": "대통령 선거일", "2035-05-01": "노동절", "2035-05-05": "어린이날", "2035-05-07": "어린이날 대체공휴일", "2035-05-15": "부처님오신날", "2035-06-06": "현충일", "2035-07-17": "제헌절", "2035-08-15": "광복절", "2035-09-15": "추석 전날", "2035-09-16": "추석", "2035-09-17": "추석 다음날", "2035-09-18": "추석 대체공휴일", "2035-10-03": "개천절", "2035-10-09": "한글날", "2035-12-25": "성탄절", "2036-01-01": "신정", "2036-01-27": "설날 전날", "2036-01-28": "설날", "2036-01-29": "설날 다음날", "2036-01-30": "설날 대체공휴일", "2036-03-01": "삼일절", "2036-03-03": "삼일절 대체공휴일", "2036-04-09": "국회의원 선거일", "2036-05-01": "노동절", "2036-05-03": "부처님오신날", "2036-05-05": "어린이날", "2036-05-06": "부처님오신날 대체공휴일", "2036-06-06": "현충일", "2036-07-17": "제헌절", "2036-08-15": "광복절", "2036-10-03": "개천절 · 추석 전날", "2036-10-04": "추석", "2036-10-05": "추석 다음날", "2036-10-06": "추석 대체공휴일", "2036-10-07": "추석 대체공휴일", "2036-10-09": "한글날", "2036-12-25": "성탄절", "2037-01-01": "신정", "2037-02-14": "설날 전날", "2037-02-15": "설날", "2037-02-16": "설날 다음날", "2037-02-17": "설날 대체공휴일", "2037-03-01": "삼일절", "2037-03-02": "삼일절 대체공휴일", "2037-05-01": "노동절", "2037-05-05": "어린이날", "2037-05-22": "부처님오신날", "2037-06-06": "현충일", "2037-07-17": "제헌절", "2037-08-15": "광복절", "2037-08-17": "광복절 대체공휴일", "2037-09-23": "추석 전날", "2037-09-24": "추석", "2037-09-25": "추석 다음날", "2037-10-03": "개천절", "2037-10-05": "개천절 대체공휴일", "2037-10-09": "한글날", "2037-12-25": "성탄절", "2038-01-01": "신정", "2038-02-03": "설날 전날", "2038-02-04": "설날", "2038-02-05": "설날 다음날", "2038-03-01": "삼일절", "2038-05-01": "노동절", "2038-05-03": "노동절 대체공휴일", "2038-05-05": "어린이날", "2038-05-11": "부처님오신날", "2038-06-02": "지방선거일", "2038-06-06": "현충일", "2038-07-17": "제헌절", "2038-07-19": "제헌절 대체공휴일", "2038-08-15": "광복절", "2038-08-16": "광복절 대체공휴일", "2038-09-12": "추석 전날", "2038-09-13": "추석", "2038-09-14": "추석 다음날", "2038-09-15": "추석 대체공휴일", "2038-10-03": "개천절", "2038-10-04": "개천절 대체공휴일", "2038-10-09": "한글날", "2038-10-11": "한글날 대체공휴일", "2038-12-25": "성탄절", "2038-12-27": "성탄절 대체공휴일", "2039-01-01": "신정", "2039-01-23": "설날 전날", "2039-01-24": "설날", "2039-01-25": "설날 다음날", "2039-01-26": "설날 대체공휴일", "2039-03-01": "삼일절", "2039-04-30": "부처님오신날", "2039-05-01": "노동절", "2039-05-02": "부처님오신날 대체공휴일", "2039-05-03": "노동절 대체공휴일", "2039-05-05": "어린이날", "2039-06-06": "현충일", "2039-07-17": "제헌절", "2039-07-18": "제헌절 대체공휴일", "2039-08-15": "광복절", "2039-10-01": "추석 전날", "2039-10-02": "추석", "2039-10-03": "개천절 · 추석 다음날", "2039-10-04": "추석 대체공휴일", "2039-10-05": "추석 대체공휴일", "2039-10-09": "한글날", "2039-10-10": "한글날 대체공휴일", "2039-12-25": "성탄절", "2039-12-26": "성탄절 대체공휴일", "2040-01-01": "신정", "2040-02-11": "설날 전날", "2040-02-12": "설날", "2040-02-13": "설날 다음날", "2040-02-14": "설날 대체공휴일", "2040-03-01": "삼일절", "2040-03-28": "대통령 선거일", "2040-04-11": "국회의원 선거일", "2040-05-01": "노동절", "2040-05-05": "어린이날", "2040-05-07": "어린이날 대체공휴일", "2040-05-18": "부처님오신날", "2040-06-06": "현충일", "2040-07-17": "제헌절", "2040-08-15": "광복절", "2040-09-20": "추석 전날", "2040-09-21": "추석", "2040-09-22": "추석 다음날", "2040-10-03": "개천절", "2040-10-09": "한글날", "2040-12-25": "성탄절", "2041-01-01": "신정", "2041-01-31": "설날 전날", "2041-02-01": "설날", "2041-02-02": "설날 다음날", "2041-03-01": "삼일절", "2041-05-01": "노동절", "2041-05-05": "어린이날", "2041-05-06": "어린이날 대체공휴일", "2041-05-07": "부처님오신날", "2041-06-06": "현충일", "2041-07-17": "제헌절", "2041-08-15": "광복절", "2041-09-09": "추석 전날", "2041-09-10": "추석", "2041-09-11": "추석 다음날", "2041-10-03": "개천절", "2041-10-09": "한글날", "2041-12-25": "성탄절", "2042-01-01": "신정", "2042-01-21": "설날 전날", "2042-01-22": "설날", "2042-01-23": "설날 다음날", "2042-03-01": "삼일절", "2042-03-03": "삼일절 대체공휴일", "2042-05-01": "노동절", "2042-05-05": "어린이날", "2042-05-26": "부처님오신날", "2042-06-04": "지방선거일", "2042-06-06": "현충일", "2042-07-17": "제헌절", "2042-08-15": "광복절", "2042-09-27": "추석 전날", "2042-09-28": "추석", "2042-09-29": "추석 다음날", "2042-09-30": "추석 대체공휴일", "2042-10-03": "개천절", "2042-10-09": "한글날", "2042-12-25": "성탄절", "2043-01-01": "신정", "2043-02-09": "설날 전날", "2043-02-10": "설날", "2043-02-11": "설날 다음날", "2043-03-01": "삼일절", "2043-03-02": "삼일절 대체공휴일", "2043-05-01": "노동절", "2043-05-05": "어린이날", "2043-05-16": "부처님오신날", "2043-05-18": "부처님오신날 대체공휴일", "2043-06-06": "현충일", "2043-07-17": "제헌절", "2043-08-15": "광복절", "2043-08-17": "광복절 대체공휴일", "2043-09-16": "추석 전날", "2043-09-17": "추석", "2043-09-18": "추석 다음날", "2043-10-03": "개천절", "2043-10-05": "개천절 대체공휴일", "2043-10-09": "한글날", "2043-12-25": "성탄절", "2044-01-01": "신정", "2044-01-29": "설날 전날", "2044-01-30": "설날", "2044-01-31": "설날 다음날", "2044-02-01": "설날 대체공휴일", "2044-03-01": "삼일절", "2044-04-13": "국회의원 선거일", "2044-05-01": "노동절", "2044-05-02": "노동절 대체공휴일", "2044-05-05": "부처님오신날 · 어린이날", "2044-05-06": "부처님오신날 대체공휴일 · 어린이날 대체공휴일", "2044-06-06": "현충일", "2044-07-17": "제헌절", "2044-07-18": "제헌절 대체공휴일", "2044-08-15": "광복절", "2044-10-03": "개천절", "2044-10-04": "추석 전날", "2044-10-05": "추석", "2044-10-06": "추석 다음날", "2044-10-09": "한글날", "2044-10-10": "한글날 대체공휴일", "2044-12-25": "성탄절", "2044-12-26": "성탄절 대체공휴일", "2045-01-01": "신정", "2045-02-16": "설날 전날", "2045-02-17": "설날", "2045-02-18": "설날 다음날", "2045-03-01": "삼일절", "2045-03-29": "대통령 선거일", "2045-05-01": "노동절", "2045-05-05": "어린이날", "2045-05-24": "부처님오신날", "2045-06-06": "현충일", "2045-07-17": "제헌절", "2045-08-15": "광복절", "2045-09-24": "추석 전날", "2045-09-25": "추석", "2045-09-26": "추석 다음날", "2045-09-27": "추석 대체공휴일", "2045-10-03": "개천절", "2045-10-09": "한글날", "2045-12-25": "성탄절", "2046-01-01": "신정", "2046-02-05": "설날 전날", "2046-02-06": "설날", "2046-02-07": "설날 다음날", "2046-03-01": "삼일절", "2046-05-01": "노동절", "2046-05-05": "어린이날", "2046-05-07": "어린이날 대체공휴일", "2046-05-13": "부처님오신날", "2046-05-14": "부처님오신날 대체공휴일", "2046-06-06": "현충일", "2046-06-13": "지방선거일", "2046-07-17": "제헌절", "2046-08-15": "광복절", "2046-09-14": "추석 전날", "2046-09-15": "추석", "2046-09-16": "추석 다음날", "2046-09-17": "추석 대체공휴일", "2046-10-03": "개천절", "2046-10-09": "한글날", "2046-12-25": "성탄절", "2047-01-01": "신정", "2047-01-25": "설날 전날", "2047-01-26": "설날", "2047-01-27": "설날 다음날", "2047-01-28": "설날 대체공휴일", "2047-03-01": "삼일절", "2047-05-01": "노동절", "2047-05-02": "부처님오신날", "2047-05-05": "어린이날", "2047-05-06": "어린이날 대체공휴일", "2047-06-06": "현충일", "2047-07-17": "제헌절", "2047-08-15": "광복절", "2047-10-03": "개천절 · 추석 전날", "2047-10-04": "추석", "2047-10-05": "추석 다음날", "2047-10-07": "추석 대체공휴일", "2047-10-09": "한글날", "2047-12-25": "성탄절", "2048-01-01": "신정", "2048-02-13": "설날 전날", "2048-02-14": "설날", "2048-02-15": "설날 다음날", "2048-03-01": "삼일절", "2048-03-02": "삼일절 대체공휴일", "2048-04-15": "국회의원 선거일", "2048-05-01": "노동절", "2048-05-05": "어린이날", "2048-05-20": "부처님오신날", "2048-06-06": "현충일", "2048-07-17": "제헌절", "2048-08-15": "광복절", "2048-08-17": "광복절 대체공휴일", "2048-09-21": "추석 전날", "2048-09-22": "추석", "2048-09-23": "추석 다음날", "2048-10-03": "개천절", "2048-10-05": "개천절 대체공휴일", "2048-10-09": "한글날", "2048-12-25": "성탄절", "2049-01-01": "신정", "2049-02-01": "설날 전날", "2049-02-02": "설날", "2049-02-03": "설날 다음날", "2049-03-01": "삼일절", "2049-05-01": "노동절", "2049-05-03": "노동절 대체공휴일", "2049-05-05": "어린이날", "2049-05-09": "부처님오신날", "2049-05-10": "부처님오신날 대체공휴일", "2049-06-06": "현충일", "2049-07-17": "제헌절", "2049-07-19": "제헌절 대체공휴일", "2049-08-15": "광복절", "2049-08-16": "광복절 대체공휴일", "2049-09-10": "추석 전날", "2049-09-11": "추석", "2049-09-12": "추석 다음날", "2049-09-13": "추석 대체공휴일", "2049-10-03": "개천절", "2049-10-04": "개천절 대체공휴일", "2049-10-09": "한글날", "2049-10-11": "한글날 대체공휴일", "2049-12-25": "성탄절", "2049-12-27": "성탄절 대체공휴일", "2050-01-01": "신정", "2050-01-22": "설날 전날", "2050-01-23": "설날", "2050-01-24": "설날 다음날", "2050-01-25": "설날 대체공휴일", "2050-03-01": "삼일절", "2050-03-30": "대통령 선거일", "2050-05-01": "노동절", "2050-05-02": "노동절 대체공휴일", "2050-05-05": "어린이날", "2050-05-28": "부처님오신날", "2050-05-30": "부처님오신날 대체공휴일", "2050-06-01": "지방선거일", "2050-06-06": "현충일", "2050-07-17": "제헌절", "2050-07-18": "제헌절 대체공휴일", "2050-08-15": "광복절", "2050-09-29": "추석 전날", "2050-09-30": "추석", "2050-10-01": "추석 다음날", "2050-10-03": "개천절", "2050-10-09": "한글날", "2050-10-10": "한글날 대체공휴일", "2050-12-25": "성탄절", "2050-12-26": "성탄절 대체공휴일"};
+    function calendar() {
+      if (!selected.startsWith(month + "-"))
+        selected = today.startsWith(month) ? today : month + "-01";
+      const offset = new Date(month + "-01T12:00:00").getDay(),
+        count = new Date(+month.slice(0, 4), +month.slice(5), 0).getDate();
+      const date = (n) => month + "-" + pad(n),
+        a = rows(),
+        weeks = [];
+      const sorted = events()
+        .filter((e) => e.start <= date(count) && e.end >= date(1))
+        .sort(
+          (a, b) =>
+            a.start.localeCompare(b.start) || b.end.localeCompare(a.end),
+        );
+      for (let start = 1 - offset; start <= count; start += 7) {
+        const first = Math.max(1, start),
+          end = Math.min(count, start + 6);
+        const used = {},
+          blocks = [];
+        let cells = "";
+        for (let n = first; n <= end; n++) {
+          const d = date(n),
+            t = totals(a.filter((r) => r.date === d)),
+            holiday = holidays[d];
+          const lines = [];
+          if (holiday)
+            lines.push(
+              `<small class="holiday" title="${holiday}">${holiday.includes("대체공휴일") ? "대체공휴일" : holiday.replace(/ (전날|다음날)/g, " 연휴")}</small>`,
+            );
+          for (const [v, sign, cls] of [
+            [t.inc, "+", "income"],
+            [t.out, "-", "expense"],
+          ]) {
+            if (v)
+              lines.push(
+                `<small class="${cls}"><span class=digits>${sign}${full(v)}</span></small>`,
+              );
+          }
+          used[n] = lines.length;
+          cells += `<button class="day ${selected === d ? "chosen" : ""}" style="grid-column:${n - start + 1};grid-row:1/${lines.length + 2}" aria-label="${dayLabel(d)}" onclick="selectDay('${d}')"><b class="${d === today ? "now" : holiday || n === start ? "red" : n === start + 6 ? "blue" : ""}">${n}</b>${lines.join("")}</button>`;
+        }
+        // Reserve only the rows occupied within this event's own span.
+        for (const e of sorted) {
+          if (e.start > date(end) || e.end < date(first)) continue;
+          const left = e.start < date(first) ? first : +e.start.slice(8),
+            right = e.end > date(end) ? end : +e.end.slice(8);
+          let line = 0;
+          for (let n = left; n <= right; n++) line = Math.max(line, used[n]);
+          for (let n = left; n <= right; n++) used[n] = line + 1;
+          blocks.push(
+            `<button title="${esc(e.name)}" class="block ${blockColor(e.id)} ${e.start < date(left) ? "contL" : ""} ${e.end > date(right) ? "contR" : ""}" style="grid-column:${left - start + 1}/span ${right - left + 1};grid-row:${line + 2}" onclick="schedule('${e.id}')">${esc(e.name)}</button>`,
+          );
+        }
+        weeks.push(
+          `<div class="week days" onclick="if(event.target===this){const n=${start}+Math.floor(event.offsetX*7/this.clientWidth);if(n>0&&n<=${count})selectDay(month+'-'+pad(n))}" style="--slots:${Math.max(1, ...Object.values(used))}">${cells}${blocks.join("")}</div>`,
+        );
+      }
+
+      let t = totals(a);
+      return `<div class="grid calgrid"><section class=cal><div class="line legend"><span class=income><small>수입</small>+${full(t.inc)}</span><span class=expense><small>지출</small>-${full(t.out)}</span></div><div class=week>${[..."일월화수목금토"].map((day, i) => `<b class="${!i ? "red" : i === 6 ? "blue" : "muted"}">${day}</b>`).join("")}</div>${weeks.join("")}</section><section id=dayPanel>${dayPanel()}</section></div>`;
+    }
+    function selectDay(d) {
+      selected = d;
+      render();
+      if (matchMedia("(max-width:860px)").matches)
+        $("#dayPanel").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+    function dayPanel() {
+      const a = rows(selected).filter(r=>r.t!==4),
+        t = totals(a);
+      return `<div class=line><h2>${dayLabel(selected)} ${"일월화수목금토"[new Date(selected + "T12:00:00").getDay()]}요일</h2><button class=soft onclick="schedule()">+ 일정</button></div>
+ ${holidays[selected] ? `<p class="red">${holidays[selected]}</p>` : ""}${events()
+   .filter((e) => e.start <= selected && e.end >= selected)
+   .map(
+     (e) =>
+       `<button class="item ev" onclick="schedule('${e.id}')"><span class="badge ${blockColor(e.id)}">${I("calendar-days")}</span><span class=grow>${esc(e.name)}<small>${e.start === e.end ? dayLabel(e.start) : e.start + " ~ " + e.end}</small></span>${I("chevron-right")}</button>`,
+   )
+   .join("")}
+ <div class="line space"><h3>가계부</h3><button class=soft onclick="entry()">+ 기록</button></div>${a.length ? `<div class="line legend space"><span class=income><small>수입</small>+${full(t.inc)}</span><span class=expense><small>지출</small>-${full(t.out)}</span></div>` : ""}${list(a)}`;
+    }
+    function schedule(id = "") {
+      let e = events().find((x) => x.id === id) || {
+        name: "",
+        start: selected,
+        end: selected,
+      };
+      popup(
+        title(id ? "일정 수정" : "일정 추가") +
+          `<form onsubmit="saveEvent(event,'${id}')"><label for=eventName>일정</label><input required maxlength=60 class=field id=eventName placeholder="예) 제주 여행" value="${esc(e.name)}"><div class=pair><div><label for=fromDay>시작일</label><input required type=date class=field id=fromDay min=1900-01-01 max=2050-12-31 value="${e.start}" onchange="adjustEnd(this)"></div><div><label for=toDay>종료일</label><input required type=date class=field id=toDay min="${e.start}" max=2050-12-31 value="${e.end}"></div></div><button class="primary wide">저장하기</button>${id ? `<button type=button class="red wide space" onclick="deleteEvent('${id}')">일정 삭제</button>` : ""}</form>`,
+      );
+      $("#eventName").focus();
+    }
+    function adjustEnd(input) {
+      let end = $("#toDay");
+      if (end.value === end.min || end.value < input.value)
+        end.value = input.value;
+      end.min = input.value;
+    }
+    function saveEvent(ev, id) {
+      ev.preventDefault();
+      const name = $("#eventName").value.trim(),
+        start = $("#fromDay").value,
+        end = $("#toDay").value;
+      if (!name || !isoDay(start) || !isoDay(end) || start > end)
+        return msg("일정과 날짜를 확인해 주세요");
+      commit(
+        {
+          ...db,
+          events: [
+            ...events().filter((e) => e.id !== id),
+            { id: id || uid(), name, start, end },
+          ],
+        },
+        "일정을 저장했어요",
+        () => {
+          if (selected < start || selected > end) selected = start;
+          month = localStorage.month = selected.slice(0, 7);
+          go(4);
+        },
+      );
+    }
+    function deleteEvent(id) {
+      if (confirm("이 일정을 삭제할까요?"))
+        commit(
+          { ...db, events: events().filter((e) => e.id !== id) },
+          "일정을 삭제했어요",
+        );
+    }
+
+    function render() {
+      $("nav").innerHTML = [0, 4, 1, 2, 3]
+        .map(
+          (i) =>
+            (i === 1
+              ? `<button class="primary mobile" aria-label="기록 추가" onclick="entry()">${I("plus")}</button>`
+              : "") +
+            `<button class="${page === i ? "on" : ""} ${i === 3 ? "desktop" : ""}" onclick="go(${i})">${I(["house", "list", "chart-no-axes-column", "sliders-horizontal", "calendar-days"][i])}${["홈", "내역", "연간 총괄", "항목 관리", "달력"][i]}</button>`,
+        )
+        .join("");
+      let a = rows(),
+        t = totals(a),
+        y = month.slice(0, 4);
+      $("main").innerHTML =
+        `<div class=head>${page === 3 ? "<h1>항목 관리</h1>" : `<div class=row><button class=ico aria-label=이전 onclick="step(-1)">${I("chevron-left")}</button><button onclick="pick()"><h1>${y}년 ${page === 2 ? "" : +month.slice(5) + "월"}</h1>${I("chevron-down")}</button><button class=ico aria-label=다음 ${month === "2050-12" || (page === 2 && y === "2050") ? "disabled" : ""} onclick="step(1)">${I("chevron-right")}</button></div>`}<button class=tiny onclick="settings()">${I(room ? "check" : "wallet")}${room ? "공유 가계부" : "우리 가계부"} ${I("chevron-right")}</button></div>` +
+        (page === 0
+          ? `<div class=grid><div class=stack><section class=hero>${$("#picture").innerHTML}<h3>남은 금액</h3><div class=amount style="position:relative;${money(t.left).length > 11 ? "font-size:clamp(16px,4.7vw,29px)" : ""}">${money(t.left)}</div>${metrics(t)}</section>
+${assets()}<section><div class=line><h2>최근 내역</h2><button class=tiny onclick="go(1)">전체 보기 ${I("chevron-right")}</button></div>${list(a.slice(0, 5))}${a.length ? "" : `<button class="soft wide" onclick="entry()">${I("plus")} 첫 내역 기록하기</button>`}</section>
+<section><div class=line><h2>월별 저축 내역</h2><button class=tiny onclick="entry('',4)">${I("plus")} 저축 추가</button></div>${db.cats[4].map((c, j) => `<button class=item onclick="entry('',4,${j})"><span class=badge>${I(["piggy-bank", "landmark", "coins"][j % 3])}</span><span class=grow>${esc(c)}</span>${money(sum(a.filter((r) => r.t === 4 && r.cat === c)))}</button>`).join("")}</section></div><div class="stack desktop"><section id=quick></section><button class=soft onclick="copyFixed()">${I("copy")} 지난달 고정비 불러오기</button></div></div>`
+          : page === 1
+            ? `<div class=grid><section><div class=line><h2>거래 내역</h2><button class=soft onclick="entry()">+ 기록</button></div><input class="field space" id=query placeholder="항목, 메모, 이름 검색" oninput="search()"><div class="chips space">${["전체", ...names, "수입", "지출"].map((n, i) => `<button class="${filter === i - 1 ? "on" : ""}" onclick="filter=${i - 1};render()">${n}</button>`).join("")}</div><div id=results></div><button class="soft wide space" onclick="copyFixed()">지난달 고정비 불러오기</button></section>${breakdown(a)}</div>`
+            : page === 2
+              ? annual()
+              : page === 4
+                ? calendar()
+                : management());
+      if (page === 0) resetForm();
+      if (page === 1) search();
+      if (page === 4) fitCalendar();
+    }
+    function search() {
+      let q = $("#query").value.trim(),
+        a = rows().filter(
+          (r) =>
+            (filter < 0 ||
+              filter === r.t ||
+              (filter === 5 && [2, 3].includes(r.t)) ||
+              (filter === 6 && r.t < 2)) &&
+            [r.cat, r.note, r.person].join(" ").includes(q),
+        );
+      $("#results").innerHTML =
+        `<p class="muted space">${a.length}건 · ${filter === -1 ? "남은 금액 " + money(totals(a).left) : "합계 " + money(sum(a))}</p>` +
+        list(a);
+    }
+
+    function resetForm() {
+      mode = 0;
+      person = 0;
+      more = false;
+      editing = "";
+      cat = "";
+      formView($("#quick"));
+    }
+    function entry(id = "", t = 0, j = -1) {
+      if ($("#quick")) $("#quick").innerHTML = "";
+      let r = db.rows.find((x) => x.id === id);
+      editing = id;
+      mode = r?.t ?? t;
+      person = Math.max(0, people.indexOf(r?.person));
+      cat = r?.cat || db.cats[mode][j] || "";
+      more = !!cat;
+      popup("<div id=editor></div>");
+      formView($("#editor"), r);
+      $("#amt").focus();
+    }
+    function formView(el, r) {
+      el.innerHTML =
+        (el.id === "editor"
+          ? title(editing ? "기록 수정" : "새 기록")
+          : `<div class=line><h2>빠른 기록</h2><span class=green>${I("pen-line")}</span></div>`) +
+        `<form onsubmit="save(event)"><div class=tabs id=types></div><div class=cash><input autocomplete=off id=amt inputmode=numeric aria-label=금액 placeholder="0" maxlength=15 value="${r ? r.amount.toLocaleString("ko-KR") : ""}" oninput="this.value=this.value.replace(/[^0-9]/g,'')?Number(this.value.replace(/[^0-9]/g,'')).toLocaleString('ko-KR'):''">원</div><div id=choices></div><div class=pair><div><label for=date>날짜</label><input class=field id=date type=date required min=1900-01-01 max=2050-12-31 value="${r?.date || (page === 4 ? selected : null) || (month === today.slice(0, 7) ? today : month + "-01")}"></div><div><label for=note>메모</label><input class=field id=note maxlength=100 placeholder="선택 입력" value="${esc(r?.note || "")}"></div></div><button class="primary wide" type=submit>${I(editing ? "check" : "plus")}${editing ? "수정하기" : "기록하기"}</button>${editing ? '<button class="red wide space" type=button onclick="removeRow()">기록 삭제</button>' : ""}</form>`;
+      choices();
+    }
+    function choices() {
+      $("#types").innerHTML = (page===4 ? names.slice(0,4) : names)
+        .map(
+          (n, i) =>
+            `<button type=button class="${i === mode ? "on" : ""}" onclick="mode=${i};cat='';more=false;choices()">${n}</button>`,
+        )
+        .join("");
+      let a = db.cats[mode],
+        freq = (c) => db.rows.filter((r) => r.t === mode && r.cat === c).length,
+        order = a
+          .map((_, i) => i)
+          .sort((x, y) => (mode === 0 ? freq(a[y]) - freq(a[x]) : 0));
+      if (!cat) cat = mode === 0 && !freq(a[order[0]]) ? "식음료" : a[order[0]];
+      if (!a.includes(cat)) cat = a[0];
+      $("#choices").innerHTML =
+        ([2, 3].includes(mode)
+          ? `<div class=chips>${people.map((n, i) => `<button type=button class="${person === i ? "on" : ""}" onclick="person=${i};choices()">${n}</button>`).join("")}</div>`
+          : "") +
+        `<div class="line space"><h3>항목</h3><button type=button class=tiny onclick="addCat(mode,true)">${I("plus")} 항목 추가</button></div><div class=chips>${order
+          .slice(0, more ? undefined : 8)
+          .map(
+            (i) =>
+              `<button type=button class="${a[i] === cat ? "on" : ""}" onclick="cat=db.cats[mode][${i}];choices()">${esc(a[i])}</button>`,
+          )
+          .join(
+            "",
+          )}${!more && a.length > 8 ? `<button type=button onclick="more=true;choices()">더보기 ${I("chevron-down")}</button>` : ""}</div>`;
+    }
+    function save(e) {
+      e.preventDefault();
+      let amount = Number($("#amt").value.replace(/,/g, "")),
+        date = $("#date").value;
+      if (!amount || amount > 999999999999)
+        return msg("1원 이상 12자리 이하로 입력해 주세요");
+      let r = {
+        id: editing || uid(),
+        amount,
+        date,
+        cat,
+        t: mode,
+        note: $("#note").value.trim(),
+        person: [2, 3].includes(mode) ? people[person] : "",
+      };
+      commit(
+        { ...db, rows: [r, ...db.rows.filter((x) => x.id !== editing)] },
+        "기록을 저장했어요",
+        () => {
+          month = localStorage.month = date.slice(0, 7);
+          if (page === 4) selected = date;
+          go(page === 4 ? 4 : page === 1 ? 1 : 0);
+        },
+      );
+    }
+    function removeRow() {
+      if (confirm("이 기록을 삭제할까요?"))
+        commit(
+          { ...db, rows: db.rows.filter((r) => r.id !== editing) },
+          "삭제했어요",
+        );
+    }
+    function copyFixed() {
+      let d = new Date(month + "-01T12:00:00");
+      d.setDate(0);
+      let a = rows(d.getFullYear() + "-" + pad(d.getMonth() + 1)).filter(
+        (r) => r.t === 1 && !rows().some((x) => x.t === 1 && x.cat === r.cat),
+      );
+      if (!a.length) return msg("복사할 지난달 고정비가 없어요");
+      let last = new Date(+month.slice(0, 4), +month.slice(5), 0).getDate();
+      if (
+        confirm(
+          a.map((r) => r.cat + " " + money(r.amount)).join("\n") +
+            "\n" +
+            month +
+            "에 복사할까요?",
+        )
+      )
+        commit(
+          {
+            ...db,
+            rows: [
+              ...a.map((r) => ({
+                ...r,
+                id: uid(),
+                date: month + "-" + pad(Math.min(last, +r.date.slice(8))),
+              })),
+              ...db.rows,
+            ],
+          },
+          "고정비를 복사했어요",
+        );
+    }
+    function management() {
+      return `<section><div class=tabs>${names.map((n, i) => `<button class="${manage === i ? "on" : ""}" onclick="manage=${i};render()">${n}</button>`).join("")}</div><button class="soft wide" onclick="addCat(manage)">+ ${manage === 2 ? "수당" : names[manage]} 항목 추가</button>${db.cats[manage].map((c, i) => `<div class=item><span class=grow>${esc(c)}</span>${db.rows.some((r) => r.t === manage && r.cat === c) ? "<small>기록 있음</small>" : manage === 2 && !i ? "<small>기본 항목</small>" : `<button class=ico aria-label=수정 onclick="changeCat(${i})">${I("pencil")}</button><button class=ico aria-label=삭제 onclick="changeCat(${i},true)">${I("trash-2")}</button>`}</div>`).join("")}</section>`;
+    }
+    function addCat(t, inline = false) {
+      let c = prompt("새 항목 이름")?.trim();
+      if (!c) return;
+      if (db.cats[t].includes(c) || c.length > 24)
+        return msg("중복 없이 24자 이내로 입력해 주세요");
+      let cats = structuredClone(db.cats);
+      cats[t].push(c);
+      commit(
+        { ...db, cats },
+        "추가했어요",
+        inline
+          ? () => {
+              cat = c;
+              more = true;
+              choices();
+            }
+          : undefined,
+      );
+    }
+    function changeCat(i, del = false) {
+      let cats = structuredClone(db.cats),
+        a = cats[manage];
+      if (del) {
+        if (a.length === 1) return msg("한 항목은 남겨 주세요");
+        if (!confirm(a[i] + " 삭제할까요?")) return;
+        a.splice(i, 1);
+      } else {
+        let n = prompt("항목 이름", a[i])?.trim();
+        if (!n || a.includes(n) || n.length > 24) return;
+        a[i] = n;
+      }
+      commit({ ...db, cats }, "저장했어요");
+    }
+    function settings() {
+      popup(
+        title("우리 가계부") +
+          `<button class="wide soft space" onclick="go(3)">항목 관리</button><p class=space>${people.join(" · ")}</p>${cloud ? '<button class="wide" onclick="signOut()">로그아웃</button>' : `<p class="muted space">${room ? "초대 링크를 가진 사람은 내역 전체를 보거나 수정할 수 있어요. 링크는 두 분만 보관하세요." : "현재 이 브라우저에만 저장됩니다. 브라우저 데이터를 지우기 전에 백업해 주세요."}</p>${location.protocol === "file:" ? "<p>공유 기능은 서버에서 이용할 수 있어요.</p>" : room ? '<button class="soft wide space" onclick="invite()">초대 링크 복사</button><button class="wide" onclick="leave()">이 기기에서 공유 종료</button>' : '<button class="soft wide space" onclick="share()">공유 가계부 만들기</button>'}`}<button class="wide space" onclick="backup()">백업 파일 저장</button><button class=wide onclick="document.querySelector('#restore').click()">백업 복원</button><input hidden type=file id=restore accept=".json" onchange="restoreFile(this.files[0])"><p class="muted space">남은 금액 = 수입 − 고정비 − 변동비 − 저축</p>`,
+      );
+    }
+    function backup() {
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify(db)], { type: "application/json" }),
+      );
+      a.download = "알뜰살뜰-" + today + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
+    function validPeople(a) {
+      return Array.isArray(a)&&a.length===2&&a[0]!==a[1]&&a.every(n=>typeof n==="string"&&/^[가-힣a-zA-Z0-9 ]{1,20}$/.test(n));
+    }
+    function showMembers(d){
+      if(validPeople(d.people)) people.splice(0,2,...d.people);
+      document.querySelectorAll(".avatar").forEach((el,i)=>el.textContent=people[i].slice(0,1));
+      $("header button .desktop").textContent=people.join(" · ");
+    }
+    function valid(d) {
+      if(d.people!==undefined&&!validPeople(d.people))return false;
+      return (
+        validAssets(d) &&
+        (d.events === undefined ||
+          (Array.isArray(d.events) &&
+            d.events.every(
+              (e) =>
+                typeof e.id === "string" &&
+                /^[a-f0-9]{32}$/.test(e.id) &&
+                typeof e.name === "string" &&
+                e.name.length <= 60 &&
+                isoDay(e.start) &&
+                isoDay(e.end) &&
+                e.end >= e.start,
+            ))) &&
+        Array.isArray(d.cats) &&
+        d.cats.length === 5 &&
+        d.cats.every(
+          (a) =>
+            Array.isArray(a) &&
+            a.length &&
+            a.every((c) => typeof c === "string" && c.length <= 24 && c),
+        ) &&
+        d.cats[2][0] === "기본급" &&
+        Array.isArray(d.rows) &&
+        d.rows.every(
+          (r) =>
+            /^[a-f0-9]{32}$/.test(r.id) &&
+            typeof r.id === "string" &&
+            Number.isInteger(r.t) &&
+            d.cats[r.t]?.includes(r.cat) &&
+            Number.isSafeInteger(r.amount) &&
+            r.amount > 0 &&
+            [...(d.people||people), ""].includes(r.person) &&
+            typeof r.note === "string" &&
+            /^\d{4}-\d\d-\d\d$/.test(r.date),
+        )
+      );
+    }
+    async function restoreFile(f) {
+      if (!f) return;
+      try {
+        let d = JSON.parse(await f.text());
+        if (!d.people && db.people) d.people=db.people;
+        if (!valid(d)) throw Error();
+        if (
+          confirm(
+            "현재 " +
+              (room ? "공유 " : "") +
+              "내역 전체를 백업으로 교체할까요?",
+          )
+        )
+          commit(d, "복원했어요");
+      } catch {
+        msg("백업 파일을 확인해 주세요");
+      }
+    }
+    async function api(k, data) {
+      if (cloud) return cloudApi(data);
+      let r = await fetch("/ledger", {
+        method: data ? "PUT" : "GET",
+        headers: { "X-Book": k },
+        body: data ? JSON.stringify(data) : undefined,
+        cache: "no-store",
+      });
+      if (!r.ok) throw Error(r.status);
+      return r.json();
+    }
+    async function commit(d, message, done = () => go(page)) {
+      if (busy) return;
+      busy = true;
+      try {
+        if (room) {
+          let res = await api(room, { rev, db: d });
+          rev = res.rev;
+        }
+        if (!cloud) localStorage.setItem(key + room, JSON.stringify(d));
+        db = d; showMembers(db);
+        done();
+        msg(message);
+      } catch (e) {
+        if (e.message === "409") {
+          alert(
+            "다른 기기에서 변경했어요. 최신 내역을 확인하고 다시 입력해 주세요.",
+          );
+          location.reload();
+        } else msg("저장 실패 · 연결과 저장 공간을 확인해 주세요");
+      } finally {
+        busy = false;
+      }
+    }
+    async function share() {
+      if (busy || !confirm("현재 내역을 서버에 복사해 공유를 시작할까요?"))
+        return;
+      busy = true;
+      let k = uid();
+      try {
+        await api(k, { rev: 0, db });
+        localStorage.room = k;
+        location.reload();
+      } catch {
+        msg("공유 서버에 연결할 수 없어요");
+      } finally {
+        busy = false;
+      }
+    }
+    async function invite() {
+      let url = location.href.split("#")[0] + "#" + room;
+      try {
+        await navigator.clipboard.writeText(url);
+        msg("초대 링크를 복사했어요");
+      } catch {
+        prompt("초대 링크", url);
+      }
+    }
+    function leave() {
+      if (
+        confirm(
+          "공유 전의 로컬 가계부로 돌아갑니다. 다시 연결하려면 초대 링크가 필요합니다. 계속할까요?",
+        )
+      ) {
+        localStorage.removeItem(key + room);
+        localStorage.removeItem("room");
+        location.reload();
+      }
+    }
+    async function sync(first = false) {
+      if (
+        busy ||
+        (!first &&
+          (modal.open ||
+            $("#amt")?.value ||
+            $("#note")?.value ||
+            $("#query")?.value))
+      )
+        return;
+      let k = location.hash.slice(1);
+      if (!/^[a-f0-9]{32}$/.test(k)) k = room;
+      if (!k) return render();
+      let old = rev;
+      try {
+        let res = await api(k);
+        if (!valid(res.db)) throw Error();
+        if (
+          busy ||
+          rev !== old ||
+          modal.open ||
+          (!first && ($("#amt")?.value || $("#note")?.value))
+        )
+          return;
+        if (cloud) {
+          connected = true;
+          cloudPending = false;
+        }
+        if (res.rev !== rev || first) {
+          if (!cloud) room = localStorage.room = k;
+          rev = res.rev;
+          db = res.db; showMembers(db);
+          if (!cloud) localStorage.setItem(key + room, JSON.stringify(db));
+          history.replaceState(null, "", location.pathname);
+          render();
+        }
+      } catch {
+        if (first && cloud) {
+          $("main").innerHTML =
+            '<section class=space>공유 가계부 접근 권한과 연결을 확인해 주세요.<button class="soft wide space" onclick="location.reload()">다시 시도</button><button class=wide onclick="signOut()">로그아웃</button></section>';
+          return;
+        }
+        if (first)
+          $("main").innerHTML =
+            '<section class=space>공유 연결을 확인해 주세요.<button class="soft wide space" onclick="location.reload()">다시 시도</button><button class=wide onclick="location.hash=\'\';leave()">로컬 가계부 열기</button></section>';
+        else msg("공유 연결을 확인해 주세요");
+      }
+    }
+    modal.addEventListener("close", () => {
+      if ($("#editor") && !modal.open) {
+        document.body.append($("#toast"));
+        modal.innerHTML = "";
+        if ($("#quick")) resetForm();
+      }
+    });
+    window.addEventListener("hashchange", () => {
+      if (location.hash) location.reload();
+    });
+    if ("serviceWorker" in navigator)
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    if (cloud) startCloud();
+    else {
+      sync(true);
+      setInterval(() => {
+        if (room && !document.hidden) sync();
+      }, 5000);
+    }
+  </script>
+</html>
