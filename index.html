@@ -903,6 +903,7 @@
     .cat-actions button,.rename {color:var(--g);font-size:14px}
     .item .edit-row {width:15px;height:15px;color:#819289}
     @media(max-width:360px){.pair {grid-template-columns:minmax(0,1fr);gap:0}}
+    header > div > button[hidden] { display: none !important; }
     </style>
   <header>
     <div>
@@ -917,7 +918,7 @@
         >알뜰살뜰</strong
       >
       <nav></nav>
-      <button onclick="settings()">
+      <button hidden onclick="settings()">
         <span class="avatar">A</span><span class="avatar">B</span
         ><span class="desktop">우리 가계부</span>SETTINGS
       </button>
@@ -1172,7 +1173,7 @@ SOFTWARE.
       more = false,
       manage = 0,
       timer;
-    $("header button").innerHTML = $("header button").innerHTML.replace(
+    $("header > div > button").innerHTML = $("header > div > button").innerHTML.replace(
       "SETTINGS",
       I("settings"),
     );
@@ -1798,7 +1799,7 @@ ${assets()}<section><div class=line><h2>최근 내역</h2><button class=tiny onc
     function showMembers(d){
       if(validPeople(d.people)) people.splice(0,2,...d.people);
       document.querySelectorAll(".avatar").forEach((el,i)=>el.textContent=people[i].slice(0,1));
-      $("header button .desktop").textContent=people.join(" · ");
+      $("header > div > button .desktop").textContent=people.join(" · ");
     }
     function valid(d) {
       if(d.people!==undefined&&!validPeople(d.people))return false;
@@ -1989,6 +1990,7 @@ ${assets()}<section><div class=line><h2>최근 내역</h2><button class=tiny onc
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     if (cloud) startCloud();
     else {
+      $("header > div > button").hidden = false;
       sync(true);
       setInterval(() => {
         if (room && !document.hidden) sync();
