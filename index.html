@@ -115,21 +115,13 @@
     .ico {
       width: 40px;
     }
-    .avatar {
-      display: inline-grid;
-      place-items: center;
-      width: 33px;
-      height: 33px;
-      background: #ffe6ab;
-      border-radius: 100%;
-      border: 2px solid white;
-      font-size: 13px;
-      color: #714d25;
-    }
-    .avatar + .avatar {
-      margin-left: -14px;
-      background: #d5eddb;
-      color: #206049;
+    #accountName {
+      max-width: 6em;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      color: var(--g);
+      font-size: 15px;
     }
     .head {
       margin: 28px 0 20px;
@@ -918,9 +910,8 @@
         >알뜰살뜰</strong
       >
       <nav></nav>
-      <button hidden onclick="settings()">
-        <span class="avatar">A</span><span class="avatar">B</span
-        ><span class="desktop">우리 가계부</span>SETTINGS
+      <button hidden onclick="settings()" aria-label="계정 설정">
+        <span id="accountName"></span>SETTINGS
       </button>
     </div>
   </header>
@@ -1778,10 +1769,61 @@ ${assets()}<section><div class=line><h2>최근 내역</h2><button class=tiny onc
         }
       }:undefined);
     }
+    // Account identity is independent of the shared income categories.
+    let accountId, myName = "";
+    function setAccountName(user) {
+      const meta = user.user_metadata || {};
+      const name = meta.altteul_name || meta.display_name;
+      myName = typeof name === "string" && name.trim().length <= 20 ? name.trim() : "";
+      $("#accountName").textContent = myName || "내 이름 설정";
+      $("#accountName").parentElement.setAttribute("aria-label", myName ? myName + " 계정 설정" : "내 이름 설정");
+    }
+    async function loadMyName() {
+      if (!connected) return;
+      const {data:{session}} = await client.auth.getSession();
+      if (!session?.user) return;
+      accountId = session.user.id;
+      setAccountName(session.user);
+      client.auth.onAuthStateChange((event, next) => {
+        if (!next?.user) return;
+        if (next.user.id !== accountId) {
+          $("#accountName").parentElement.hidden = true;
+          location.reload();
+        } else setAccountName(next.user);
+      });
+      if (!myName && !modal.open) editMyName();
+    }
+    function editMyName() {
+      popup(title(myName ? "내 이름 수정" : "내 이름 설정") +
+        `<form onsubmit="saveMyName(event)"><p class="muted space">현재 로그인한 계정의 오른쪽 상단에 표시할 이름이에요.</p><label for=myNameInput>내 이름</label><input id=myNameInput class=field required maxlength=20 autocomplete=given-name placeholder="이름을 입력해 주세요"><p class="red space" role=alert></p><button class="primary wide">저장하기</button></form>`);
+      $("#myNameInput").value = myName;
+    }
+    async function saveMyName(event) {
+      event.preventDefault();
+      const form = event.target, errorText = form.querySelector("[role=alert]");
+      const name = $("#myNameInput").value.trim();
+      if (!name) {
+        errorText.textContent = "이름을 입력해 주세요.";
+        return;
+      }
+      const button = form.querySelector("button");
+      button.disabled = true;
+      try {
+        const {data, error} = await client.auth.updateUser({data:{altteul_name:name}});
+        if (error || data.user.id !== accountId) throw Error();
+        setAccountName(data.user);
+        if (form.isConnected) modal.close();
+        msg("내 이름을 저장했어요");
+      } catch {
+        errorText.textContent = "저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요.";
+      } finally {
+        button.disabled = false;
+      }
+    }
     function settings() {
       popup(
         title("우리 가계부") +
-          `<button class="wide soft space" onclick="go(3)">항목 관리</button><p class=space>${people.join(" · ")}</p>${cloud ? '<button class="wide" onclick="signOut()">로그아웃</button>' : `<p class="muted space">${room ? "초대 링크를 가진 사람은 내역 전체를 보거나 수정할 수 있어요. 링크는 두 분만 보관하세요." : "현재 이 브라우저에만 저장됩니다. 브라우저 데이터를 지우기 전에 백업해 주세요."}</p>${location.protocol === "file:" ? "<p>공유 기능은 서버에서 이용할 수 있어요.</p>" : room ? '<button class="soft wide space" onclick="invite()">초대 링크 복사</button><button class="wide" onclick="leave()">이 기기에서 공유 종료</button>' : '<button class="soft wide space" onclick="share()">공유 가계부 만들기</button>'}`}<button class="wide space" onclick="backup()">백업 파일 저장</button><button class=wide onclick="document.querySelector('#restore').click()">백업 복원</button><input hidden type=file id=restore accept=".json" onchange="restoreFile(this.files[0])"><p class="muted space">남은 금액 = 수입 − 고정비 − 변동비 − 저축</p>`,
+          `<button class="wide soft space" onclick="go(3)">항목 관리</button>${cloud ? '<button class="wide space" onclick="editMyName()">내 이름 수정</button>' : `<p class=space>${people.join(" · ")}</p>`}${cloud ? '<button class="wide" onclick="signOut()">로그아웃</button>' : `<p class="muted space">${room ? "초대 링크를 가진 사람은 내역 전체를 보거나 수정할 수 있어요. 링크는 두 분만 보관하세요." : "현재 이 브라우저에만 저장됩니다. 브라우저 데이터를 지우기 전에 백업해 주세요."}</p>${location.protocol === "file:" ? "<p>공유 기능은 서버에서 이용할 수 있어요.</p>" : room ? '<button class="soft wide space" onclick="invite()">초대 링크 복사</button><button class="wide" onclick="leave()">이 기기에서 공유 종료</button>' : '<button class="soft wide space" onclick="share()">공유 가계부 만들기</button>'}`}<button class="wide space" onclick="backup()">백업 파일 저장</button><button class=wide onclick="document.querySelector('#restore').click()">백업 복원</button><input hidden type=file id=restore accept=".json" onchange="restoreFile(this.files[0])"><p class="muted space">남은 금액 = 수입 − 고정비 − 변동비 − 저축</p>`,
       );
     }
     function backup() {
@@ -1798,8 +1840,6 @@ ${assets()}<section><div class=line><h2>최근 내역</h2><button class=tiny onc
     }
     function showMembers(d){
       if(validPeople(d.people)) people.splice(0,2,...d.people);
-      document.querySelectorAll(".avatar").forEach((el,i)=>el.textContent=people[i].slice(0,1));
-      $("header > div > button .desktop").textContent=people.join(" · ");
     }
     function valid(d) {
       if(d.people!==undefined&&!validPeople(d.people))return false;
@@ -1988,7 +2028,7 @@ ${assets()}<section><div class=line><h2>최근 내역</h2><button class=tiny onc
     });
     if ("serviceWorker" in navigator)
       navigator.serviceWorker.register("/sw.js").catch(() => {});
-    if (cloud) startCloud();
+    if (cloud) startCloud().then(loadMyName);
     else {
       $("header > div > button").hidden = false;
       sync(true);
