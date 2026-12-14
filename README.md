@@ -45,3 +45,16 @@
 ## 격리 테스트
 
 Node.js와 @electric-sql/pglite를 설치한 개발 폴더에서 `node tests/isolation.mjs`를 실행합니다. 가상의 로컬 데이터만 사용합니다.
+
+## 운영자 지정과 범위
+
+upgrade.sql은 앱 운영자를 비워 둡니다. Supabase 프로젝트 관리자가 Authentication → Users에서 본인의 인증된 UID를 확인한 뒤 SQL Editor에서 아래 예시의 YOUR_UID를 바꿔 실행하세요. 결과가 1행인지 확인하세요. 0행이면 권한이 부여되지 않은 상태입니다. 다른 사람의 UID를 사용하지 마세요. 아이디와 UID를 공개 저장소에 올리지 마세요.
+
+```sql
+update alt_private.control c set operator_id=u.id from auth.users u
+where c.operator_id is null and u.id='YOUR_UID'::uuid
+and u.email_confirmed_at is not null and exists(select 1 from public.alt_ticks t where t.member=u.id)
+returning c.operator_id is not null as assigned;
+```
+
+다시 로그인하면 오른쪽 위 설정 → 운영 현황이 보입니다. 서버에서 지정된 한 계정만 전체 연결 수와 공간 수를 확인하고 새 가계부 생성을 중단하거나 재개할 수 있습니다. 가입 자체와 기존 초대는 계속 동작합니다. 일반 사용자의 기록에 대한 일괄 열람 권한은 부여하지 않습니다. GitHub, Cloudflare, Supabase의 서비스 관리 권한과는 별개입니다.

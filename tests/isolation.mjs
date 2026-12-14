@@ -82,3 +82,16 @@ const newlink = await api(5, "invite", { email: "user6@test.com" });
 await api(5, "cancel");
 await assert.rejects(api(6, "join", { token: newlink }), /INVITE/);
 console.log("PASS expired, cancelled and incremental");
+await db.exec(
+  "reset role; update alt_private.control set operator_id='00000000-0000-4000-8000-000000000001'",
+);
+assert.equal((await api(1, "status")).operator, true);
+assert.equal((await api(2, "status")).operator, false);
+await assert.rejects(api(2, "operator"), /DENIED/);
+await assert.rejects(api(3, "enrollment", { accepting: false }), /DENIED/);
+assert.equal((await api(1, "operator")).pairs, 2);
+await api(1, "enrollment", { accepting: false });
+await assert.rejects(api(7, "create"), /PAUSED/);
+await api(1, "enrollment", { accepting: true });
+await api(7, "create");
+console.log("PASS operator");

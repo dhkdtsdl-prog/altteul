@@ -3,6 +3,12 @@
 begin;
 create schema alt_private;
 revoke all on schema alt_private from public,anon,authenticated;
+create table alt_private.control(
+ singleton boolean primary key default true check(singleton),
+ operator_id uuid unique references auth.users(id) on delete set null,
+ accepting boolean not null default true
+);
+insert into alt_private.control default values;
 create table alt_private.books(
  id uuid primary key default gen_random_uuid(),
  settings jsonb not null default '{}', seq bigint not null default 1, prune_rev bigint not null default 0,
@@ -75,7 +81,16 @@ declare
 begin
  if me is null then raise exception 'LOGIN'; end if;
  select book into bid from public.alt_ticks where member=me;
- if op='status' then return jsonb_build_object('joined',bid is not null,'paired',
+ if op in ('operator','enrollment') then
+   if not exists(select 1 from alt_private.control where operator_id=me) then raise exception 'DENIED'; end if;
+   if op='enrollment' then
+     update alt_private.control set accepting=(p->>'accepting')::boolean where operator_id=me;
+   end if;
+   return (select jsonb_build_object('accounts',coalesce(sum(n),0),'pairs',count(*) filter(where n=2),
+    'singles',count(*) filter(where n=1),'accepting',(select accepting from alt_private.control))
+    from (select count(*) n from public.alt_ticks group by book) grouped);
+ end if;
+ if op='status' then return jsonb_build_object('operator',exists(select 1 from alt_private.control where operator_id=me),'joined',bid is not null,'paired',
    (select count(*)=2 from public.alt_ticks where book=bid)); end if;
  if op='code' then
    token:=replace(gen_random_uuid()::text,'-','');
@@ -84,6 +99,7 @@ begin
    return to_jsonb(token);
  end if;
  if op='create' and bid is null then
+   if not (select accepting from alt_private.control for share) then raise exception 'PAUSED';end if;
    insert into alt_private.books default values returning id into bid;
    insert into public.alt_ticks(member,book) values(me,bid); return 'true';
  end if;

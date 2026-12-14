@@ -186,13 +186,51 @@ async function createBook(button) {
   try {
     await rpc("create");
     location.replace(appURL);
-  } catch {
+  } catch (error) {
     button.disabled = false;
-    report("생성할 수 없어요. 다시 로그인해 주세요.");
+    report(
+      error.message === "PAUSED"
+        ? "새 가계부 생성이 잠시 중지됐어요. 받은 초대 링크는 사용할 수 있어요."
+        : "생성할 수 없어요. 다시 로그인해 주세요.",
+    );
+  }
+}
+let isOperator = false;
+async function operatorPanel() {
+  try {
+    const info = await rpc("operator");
+    popup(
+      title("운영 현황") +
+        `<p class="muted space">가계부에 연결된 계정과 공간의 합계예요. 개별 일정이나 가계부 내역은 표시하지 않아요.</p>
+      <div class="notice"><p class=line>연결 계정 <b>${Number(info.accounts)}명</b></p>
+      <p class=line>연결 완료 <b>${Number(info.pairs)}쌍</b></p>
+      <p class=line>혼자 사용 중 <b>${Number(info.singles)}곳</b></p></div>
+      <p class=space>새 가계부 생성 · ${info.accepting ? "허용 중" : "일시 중지"}</p>
+      <p class="muted space">기존 가계부와 상대방 초대, 로그인에는 영향이 없어요.</p>
+      <button class="wide soft space" onclick="setEnrollment(${!info.accepting})">${info.accepting ? "새 가계부 생성 잠시 중지" : "새 가계부 생성 재개"}</button>`,
+    );
+  } catch {
+    msg("운영 권한과 연결 상태를 확인해 주세요");
+  }
+}
+async function setEnrollment(accepting) {
+  if (
+    !confirm(
+      accepting
+        ? "새 가계부 생성을 다시 허용할까요?"
+        : "새 가계부 생성을 일시 중지할까요?",
+    )
+  )
+    return;
+  try {
+    await rpc("enrollment", { accepting });
+    await operatorPanel();
+  } catch {
+    msg("설정을 바꾸지 못했어요");
   }
 }
 function shareSettings() {
-  return `<p class="space muted" style="overflow-wrap:anywhere">${esc(emailAddress)}</p>${upgraded ? `<button class="wide soft" onclick="invitePanel()">${paired ? "두 사람 연결 완료" : "상대방 초대하기"}</button><button class=wide onclick="recoveryCode()">아이디 복구 코드 발급</button>` : "<p class=notice>가계부 서버 업데이트 후 초대와 개인 일정이 활성화돼요.</p>"}`;
+  return `<p class="space muted" style="overflow-wrap:anywhere">${esc(emailAddress)}</p>${isOperator ? '<button class="wide soft space" onclick="operatorPanel()">운영 현황</button>' : ""}${upgraded ? `<button class="wide soft" onclick="invitePanel()">${paired ? "두 사람 연결 완료" : "상대방 초대하기"}</button><button class=wide onclick="recoveryCode()">아이디 복구 코드 발급</button>` : "<p class=notice>가계부 서버 업데이트 후 초대와 개인 일정이 활성화돼요.</p>"}`;
 }
 function invitePanel() {
   popup(
@@ -427,6 +465,7 @@ async function startCloud() {
   try {
     state = await rpc("status");
     upgraded = true;
+    isOperator = state.operator === true;
   } catch (e) {
     if (e.code !== "PGRST202" && e.code !== "42883") throw e;
   }
