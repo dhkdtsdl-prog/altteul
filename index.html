@@ -904,6 +904,7 @@
     .account {max-width:428px;margin:5vh auto;padding:24px}
     .account form + .wide { margin-top:12px; min-height:46px }
     .account form .primary { margin-top:18px }
+    .head .today-btn {background:#eaf8f0;color:var(--g);border:1px solid #b8dfcb;font-size:15px;font-weight:500;padding:0 15px;border-radius:13px;flex:none}
     .account h2 {font-size:22px}
     .account .authLinks {display:flex;justify-content:center;gap:18px;margin-top:10px;color:var(--g)}
     .account #statusText,.notice {line-height:1.55;overflow-wrap:anywhere;color:var(--g)}
@@ -1546,6 +1547,12 @@ SOFTWARE.
       let t = totals(a);
       return `<div class="grid calgrid"><section class=cal>${scopeFilter()}<div class="line legend"><span class=income><small>수입</small>+${full(t.inc)}</span><span class=expense><small>지출</small>-${full(t.out)}</span></div><div class=week>${[..."일월화수목금토"].map((day, i) => `<b class="${!i ? "red" : i === 6 ? "blue" : "muted"}">${day}</b>`).join("")}</div>${weeks.join("")}</section><section id=dayPanel>${dayPanel()}</section></div>`;
     }
+    function jumpToday() {
+      const now = localDay();
+      if (today !== now || selected !== now || month !== now.slice(0,7))
+        return openTab(4);
+      $("#dayPanel").scrollIntoView({block:"start", behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+    }
     function selectDay(d) {
       selected = d;
       render();
@@ -1634,7 +1641,7 @@ SOFTWARE.
         t = totals(a),
         y = month.slice(0, 4);
       $("main").innerHTML =
-        `<div class=head>${page === 3 ? "<h1>항목 관리</h1>" : `<div class=row><button class=ico aria-label=이전 onclick="step(-1)">${I("chevron-left")}</button><button onclick="pick()"><h1>${y}년 ${page === 2 ? "" : +month.slice(5) + "월"}</h1>${I("chevron-down")}</button><button class=ico aria-label=다음 ${month === "2050-12" || (page === 2 && y === "2050") ? "disabled" : ""} onclick="step(1)">${I("chevron-right")}</button></div>`}${page===0?`<button class=tiny onclick="go(3)">${I('sliders-horizontal')} 항목 관리</button>`:`<button class=tiny onclick="settings()">${I(room ? "check" : "wallet")}${room ? "공유 가계부" : "우리 가계부"} ${I("chevron-right")}</button>`}</div>` +
+        `<div class=head>${page === 3 ? "<h1>항목 관리</h1>" : `<div class=row><button class=ico aria-label=이전 onclick="step(-1)">${I("chevron-left")}</button><button onclick="pick()"><h1>${y}년 ${page === 2 ? "" : +month.slice(5) + "월"}</h1>${I("chevron-down")}</button><button class=ico aria-label=다음 ${month === "2050-12" || (page === 2 && y === "2050") ? "disabled" : ""} onclick="step(1)">${I("chevron-right")}</button></div>`}${page===0?`<button class=tiny onclick="go(3)">${I('sliders-horizontal')} 항목 관리</button>`:page===4?`<button class="today-btn" onclick="jumpToday()">오늘</button>`:`<button class=tiny onclick="settings()">${I(room ? "check" : "wallet")}${room ? "공유 가계부" : "우리 가계부"} ${I("chevron-right")}</button>`}</div>` +
         (page === 0
           ? `<div class=grid><div class=stack><section class=hero>${$("#picture").innerHTML}<h3>남은 금액</h3><div class=amount style="position:relative;${money(t.left).length > 11 ? "font-size:clamp(16px,4.7vw,29px)" : ""}">${money(t.left)}</div>${metrics(t)}</section>
 ${assets()}<section><div class=line><h2>최근 내역</h2><button class=tiny onclick="go(1)">전체 보기 ${I("chevron-right")}</button></div>${list(a.slice(0, 5))}${a.length ? "" : `<button class="soft wide" onclick="entry()">${I("plus")} 첫 내역 기록하기</button>`}</section>
