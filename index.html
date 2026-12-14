@@ -1142,13 +1142,8 @@ SOFTWARE.
           .replaceAll(">", "&gt;")
           .replaceAll('"', "&quot;"),
       pad = (n) => String(n).padStart(2, "0"),
-      now = new Date(),
-      today =
-        now.getFullYear() +
-        "-" +
-        pad(now.getMonth() + 1) +
-        "-" +
-        pad(now.getDate()),
+      localDay = (date = new Date()) =>
+        [date.getFullYear(), pad(date.getMonth()+1), pad(date.getDate())].join("-"),
       names = ["변동비", "고정비", "고정수입", "변동수입", "저축"],
       people = ["우리A", "우리B"],
       modal = $("dialog"),
@@ -1166,10 +1161,8 @@ SOFTWARE.
         cats: base,
         rows: [],
       },
-      month =
-        localStorage.month && localStorage.month <= "2050-12"
-          ? localStorage.month
-          : "2027-01",
+      today = localDay(),
+      month = today.slice(0, 7),
       page = 0,
       filter = -1,
       mode = 0,
@@ -1211,6 +1204,14 @@ SOFTWARE.
         out = v[0] + v[1];
       return { v, inc, out, left: inc - out - v[4] };
     }
+    function openTab(i) {
+      today = localDay();
+      if (i === 0 || i === 4) {
+        month = today.slice(0, 7);
+        selected = today;
+      }
+      go(i);
+    }
     function go(i) {
       if ($("#editor")) {
         document.body.append($("#toast"));
@@ -1224,14 +1225,14 @@ SOFTWARE.
     }
     function jump(m) {
       if (m > "2050-12") return;
-      month = localStorage.month = m;
+      month = m;
       go(page === 2 ? 0 : page);
     }
     function step(i) {
       let d = new Date(month + "-01T12:00:00");
       d.setMonth(d.getMonth() + i * (page === 2 ? 12 : 1));
       if (d.getFullYear() < 1900 || d.getFullYear() > 2050) return;
-      month = localStorage.month =
+      month =
         d.getFullYear() + "-" + pad(d.getMonth() + 1);
       render();
     }
@@ -1545,7 +1546,7 @@ SOFTWARE.
         "일정을 저장했어요",
         () => {
           if (selected < start || selected > end) selected = start;
-          month = localStorage.month = selected.slice(0, 7);
+          month = selected.slice(0, 7);
           go(4);
         },
       );
@@ -1565,7 +1566,7 @@ SOFTWARE.
             (i === 1
               ? `<button class="primary mobile" aria-label="기록 추가" onclick="entry()">${I("plus")}</button>`
               : "") +
-            `<button class="${page === i ? "on" : ""} ${i === 3 ? "desktop" : ""}" onclick="go(${i})">${I(["house", "list", "chart-no-axes-column", "sliders-horizontal", "calendar-days"][i])}${["홈", "내역", "연간 총괄", "항목 관리", "달력"][i]}</button>`,
+            `<button class="${page === i ? "on" : ""} ${i === 3 ? "desktop" : ""}" onclick="openTab(${i})">${I(["house", "list", "chart-no-axes-column", "sliders-horizontal", "calendar-days"][i])}${["홈", "내역", "연간 총괄", "항목 관리", "달력"][i]}</button>`,
         )
         .join("");
       let a = rows(),
@@ -1678,7 +1679,7 @@ ${assets()}<section><div class=line><h2>최근 내역</h2><button class=tiny onc
         { ...db, rows: [r, ...db.rows.filter((x) => x.id !== editing)] },
         "기록을 저장했어요",
         () => {
-          month = localStorage.month = date.slice(0, 7);
+          month = date.slice(0, 7);
           if (page === 4) selected = date;
           go(page === 4 ? 4 : page === 1 ? 1 : 0);
         },
