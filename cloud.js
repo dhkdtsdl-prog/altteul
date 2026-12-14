@@ -24,8 +24,8 @@ async function cloudApi(data) {
   return { rev: book.rev, db: book.db ?? { cats: base, rows: [], events: [] } };
 }
 function loginPage(message = "") {
-  $("header button").hidden = true;
-  $("header button").style.display = "none";
+  $("header > div > button").hidden = true;
+  $("header > div > button").style.display = "none";
   $("nav").innerHTML = "";
   $("main").innerHTML =
     `<section style="max-width:420px;margin:9vh auto"><h2>우리 가계부 로그인</h2><p class="muted space">등록한 두 계정만 사용할 수 있어요.</p><form onsubmit="signIn(event)"><label for=email>이메일</label><input type=email autocomplete=username required id=email class=field><label for=password>비밀번호</label><input type=password autocomplete=current-password required class=field id=password><button class="primary wide">로그인</button></form><p class="red space" id=loginError>${message}</p></section>`;
@@ -57,11 +57,11 @@ async function startCloud() {
     if (!config.url || !config.key) throw Error('Missing configuration');
     client = supabase.createClient(config.url, config.key, {auth:{detectSessionInUrl:false}});
   } catch {
-    $('header button').style.display='none';
+    $('header > div > button').style.display='none';
     $('main').innerHTML='<section class=space><h2>Supabase 연결 설정이 필요해요</h2><p class=space>Cloudflare Workers의 Settings → Variables and Secrets에서 SUPABASE_URL과 SUPABASE_PUBLISHABLE_KEY를 확인한 뒤 다시 열어 주세요.</p><button class="wide soft space" onclick="location.reload()">다시 확인</button></section>';
     return;
   }
-  $("header button").style.display = "none";
+  $("header > div > button").style.display = "none";
   const {
     data: { session },
   } = await client.auth.getSession();
@@ -72,8 +72,8 @@ async function startCloud() {
   room = "cloud";
   await sync(true);
   if (!connected) return;
-  $("header button").style.display = "";
-  $("header button").hidden = false;
+  $("header > div > button").style.display = "";
+  $("header > div > button").hidden = false;
   client
     .channel("family")
     .on(
