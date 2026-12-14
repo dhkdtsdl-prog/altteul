@@ -1,8 +1,7 @@
-// Only the two pre-created Supabase accounts allowed by row security can open this book.
 let client;
 let cloudPending = false,
   connected = false;
-async function cloudApi(data) {
+async function legacyApi(data) {
   if (data) {
     const { data: updated, error } = await client
       .from("family_book")
@@ -23,62 +22,455 @@ async function cloudApi(data) {
   if (error) throw error;
   return { rev: book.rev, db: book.db ?? { cats: base, rows: [], events: [] } };
 }
-function loginPage(message = "") {
-  $("header > div > button").hidden = true;
-  $("header > div > button").style.display = "none";
+let upgraded = false,
+  paired = false,
+  emailAddress = "",
+  loaded = "",
+  prior = 0,
+  counts = {},
+  refreshing = false;
+const inviteKey = "alt-invite-v2",
+  hexToken = /^[a-f0-9]{32}$/;
+const pendingInvite = () => localStorage.getItem(inviteKey) || "";
+const appURL = location.origin + "/";
+const headerControl = () => $("header > div > button");
+async function rpc(op, p = {}) {
+  const { data, error } = await client.rpc("alt_api", { op, p });
+  if (error) throw error;
+  return data;
+}
+function accountScreen(heading, body) {
+  headerControl().hidden = true;
   $("nav").innerHTML = "";
   $("main").innerHTML =
-    `<section style="max-width:420px;margin:9vh auto"><h2>우리 가계부 로그인</h2><p class="muted space">등록한 두 계정만 사용할 수 있어요.</p><form onsubmit="signIn(event)"><label for=email>이메일</label><input type=email autocomplete=username required id=email class=field><label for=password>비밀번호</label><input type=password autocomplete=current-password required class=field id=password><button class="primary wide">로그인</button></form><p class="red space" id=loginError>${message}</p></section>`;
+    `<section class="account"><h2>${heading}</h2>${body}<p id="statusText" class="space" role=status></p></section>`;
 }
-async function signIn(e) {
-  e.preventDefault();
-  const b = e.target.querySelector("button");
-  b.disabled = true;
-  try {
-    const { error } = await client.auth.signInWithPassword({
-      email: $("#email").value.trim(),
-      password: $("#password").value,
-    });
-    if (error) throw error;
-    location.reload();
-  } catch {
-    $("#loginError").textContent =
-      "이메일, 비밀번호와 연결 상태를 확인해 주세요.";
-    b.disabled = false;
-  }
+function report(message) {
+  const el = $("#statusText");
+  if (el) el.textContent = message;
+}
+function forgetInvite() {
+  localStorage.removeItem(inviteKey);
+  location.replace(appURL);
 }
 async function signOut() {
-  await client.auth.signOut({ scope: "local" });
-  location.reload();
+  const { error } = await client.auth.signOut({ scope: "local" });
+  if (error) return msg("로그아웃하지 못했어요. 연결을 확인해 주세요.");
+  location.replace(appURL);
+}
+function authForm(mode = "login", message = "") {
+  const login = mode === "login",
+    signup = mode === "signup",
+    lookup = mode === "lookup",
+    reset = mode === "reset";
+  const action = {
+    login: "로그인",
+    signup: "회원가입",
+    lookup: "아이디 찾기",
+    forgot: "재설정 메일 받기",
+    reset: "새 비밀번호 저장",
+  }[mode];
+  const invited = pendingInvite();
+  accountScreen(
+    { forgot: "비밀번호 찾기", login: "우리 가계부 로그인" }[mode] || action,
+    `
+ ${invited && !reset ? '<p class="notice">상대방의 초대장이 도착했어요. 초대받은 이메일로 가입하거나 로그인하세요.</p>' : ""}
+ ${signup ? '<p class="muted space">이메일이 아이디예요. 메일 인증 후 ' + (invited ? "상대방과 연결돼요." : "새 가계부를 만들 수 있어요.") + "</p>" : ""}
+ ${lookup ? '<p class="muted space">아이디는 가입 이메일이에요. 계정 설정에서 발급한 복구 코드를 입력하세요. 코드가 없으면 로그인된 기기의 설정이나 가입 인증 메일을 확인하세요.</p>' : ""}
+ ${mode === "forgot" ? '<p class="muted space">가입한 이메일로 비밀번호를 바꾸는 링크를 보내드려요.</p>' : ""}
+ <form onsubmit="submitAccount(event,'${mode}')">
+ ${lookup ? "<label for=code>아이디 복구 코드</label><input class=field id=code required autocapitalize=none>" : reset ? "" : "<label for=email>이메일</label><input type=email class=field id=email required autocomplete=username>"}
+ ${signup ? "<label for=nickname>내 이름</label><input class=field id=nickname maxlength=20 required autocomplete=given-name>" : ""}
+ ${login || signup || reset ? `<label for=password>${reset ? "새 " : ""}비밀번호</label><input type=password id=password class=field required autocomplete="${login ? "current" : "new"}-password" ${login ? "" : 'minlength=8 placeholder="8자 이상"'}>` : ""}
+ <button class="primary wide">${action}</button></form>
+ ${login ? `<button class="wide soft" onclick="authForm('signup')">회원가입</button><div class=authLinks><button onclick="authForm('lookup')">아이디 찾기</button><button onclick="authForm('forgot')">비밀번호 찾기</button></div>` : reset ? '<button class=wide onclick="signOut()">취소하고 로그아웃</button>' : `<button class=wide onclick="authForm()">로그인으로 돌아가기</button>`}
+ ${invited ? '<button class=wide onclick="forgetInvite()">초대 닫기</button>' : ""}`,
+  );
+  report(message);
+}
+async function submitAccount(ev, mode) {
+  ev.preventDefault();
+  const btn = ev.target.querySelector("button"),
+    email = $("#email")?.value.trim(),
+    password = $("#password")?.value;
+  btn.disabled = true;
+  report("확인하고 있어요…");
+  try {
+    if (mode === "lookup") {
+      const code = $("#code").value.trim().replaceAll("-", "").toLowerCase();
+      if (!hexToken.test(code))
+        return report("복구 코드 32자리를 확인해 주세요.");
+      const { data, error } = await client.rpc("alt_email", { code });
+      if (error?.code === "PGRST202")
+        return report("서버 업데이트 전에는 기존 가입 메일을 확인해 주세요.");
+      if (error) throw error;
+      return report(
+        data ? "가입 이메일은 " + data + " 입니다." : "코드를 확인해 주세요.",
+      );
+    }
+    let response;
+    if (mode === "signup") {
+      const check = await client.rpc("alt_email", { code: "" });
+      if (check.error)
+        return report("가계부 서버 업데이트가 끝나면 가입할 수 있어요.");
+      const name = $("#nickname").value.trim();
+      if (!name) return report("내 이름을 입력해 주세요.");
+      const token = pendingInvite();
+      response = await client.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { altteul_name: name },
+          emailRedirectTo: appURL + (token ? "?join=" + token : ""),
+        },
+      });
+      if (!response.error && !response.data.session)
+        return authForm(
+          "login",
+          "메일의 인증 링크를 열어 주세요. 이미 가입했다면 로그인하세요.",
+        );
+    } else if (mode === "forgot") {
+      response = await client.auth.resetPasswordForEmail(email, {
+        redirectTo: appURL,
+      });
+      if (!response.error)
+        return report(
+          "가입된 주소라면 메일이 도착해요. 스팸함도 확인해 주세요.",
+        );
+    } else if (mode === "reset") {
+      response = await client.auth.updateUser({ password });
+    } else response = await client.auth.signInWithPassword({ email, password });
+    if (response.error) throw response.error;
+    location.replace(appURL);
+  } catch (e) {
+    report(
+      e.status === 429
+        ? "메일 요청이 많아요. 잠시 후 다시 시도해 주세요."
+        : mode === "login"
+          ? "이메일, 비밀번호와 메일 인증 여부를 확인해 주세요."
+          : mode === "signup"
+            ? "가입 설정과 이메일, 비밀번호를 확인해 주세요."
+            : "처리하지 못했어요. 링크와 연결 상태를 확인해 주세요.",
+    );
+  } finally {
+    btn.disabled = false;
+  }
+}
+function welcome(message = "") {
+  accountScreen(
+    "우리 가계부 시작하기",
+    `<p class="space muted">${esc(emailAddress)}</p><p class=space>먼저 가입했다면 새 가계부를 만들고 상대방을 초대하세요. 초대받았다면 받은 링크를 열어 주세요.</p>
+ <button class="primary wide" onclick="createBook(this)">새 가계부 만들기</button>
+ <form onsubmit="useLink(event)"><label for=joinUrl>받은 초대 링크</label><input type=url required class=field id=joinUrl placeholder="여기에 붙여넣기"><button class="wide soft">초대 수락</button></form><button class=wide onclick="signOut()">로그아웃</button>`,
+  );
+  report(message);
+}
+function useLink(ev) {
+  ev.preventDefault();
+  const link = new URL($("#joinUrl").value.trim());
+  if (
+    link.origin !== location.origin ||
+    !/^#join=[a-f0-9]{32}$/.test(link.hash)
+  )
+    return report("초대 링크 전체를 붙여넣어 주세요.");
+  location.href = link.href;
+}
+async function createBook(button) {
+  if (
+    !confirm(
+      "새 가계부를 만들면 다른 가계부에 참여할 수 없어요. 상대방을 직접 초대하시겠어요?",
+    )
+  )
+    return;
+  button.disabled = true;
+  try {
+    await rpc("create");
+    location.replace(appURL);
+  } catch {
+    button.disabled = false;
+    report("생성할 수 없어요. 다시 로그인해 주세요.");
+  }
+}
+function shareSettings() {
+  return `<p class="space muted" style="overflow-wrap:anywhere">${esc(emailAddress)}</p>${upgraded ? `<button class="wide soft" onclick="invitePanel()">${paired ? "두 사람 연결 완료" : "상대방 초대하기"}</button><button class=wide onclick="recoveryCode()">아이디 복구 코드 발급</button>` : "<p class=notice>가계부 서버 업데이트 후 초대와 개인 일정이 활성화돼요.</p>"}`;
+}
+function invitePanel() {
+  popup(
+    title("상대방 초대") +
+      (paired
+        ? "<p class=space>두 사람이 연결되어 있어요. 가계부와 공유 일정은 함께 보고, 개인 일정은 본인만 볼 수 있어요.</p>"
+        : `
+ <form onsubmit="makeLink(event)"><p class="muted space">이 이메일로 인증한 한 명만 48시간 안에 참여할 수 있어요. 새 링크를 만들면 이전 링크는 만료돼요.</p>
+ <label for=partnerEmail>상대방 이메일</label><input class=field type=email id=partnerEmail required autocomplete=off>
+ <button class="primary wide">초대 링크 만들기</button></form><div id=linkResult></div><button class=wide onclick="cancelLink()">기존 링크 취소</button>`),
+  );
+}
+async function cancelLink() {
+  try {
+    await rpc("cancel");
+    modal.close();
+    msg("링크를 취소했어요");
+  } catch {
+    msg("취소할 수 없어요. 연결 상태를 확인해 주세요");
+  }
+}
+async function makeLink(ev) {
+  ev.preventDefault();
+  const btn = ev.target.querySelector("button"),
+    email = $("#partnerEmail").value.trim();
+  btn.disabled = true;
+  try {
+    const token = await rpc("invite", { email });
+    if (!$("#linkResult")) return;
+    $("#linkResult").innerHTML =
+      '<label for=shareLink>한 번만 사용할 수 있어요</label><input id=shareLink class=field readonly><button class="wide soft" onclick="copyField(\'shareLink\')">링크 복사</button>';
+    $("#shareLink").value = appURL + "#join=" + token;
+    if (navigator.share)
+      $("#linkResult").insertAdjacentHTML(
+        "beforeend",
+        '<button class="wide primary" onclick="sendLink()">공유하기</button>',
+      );
+  } catch {
+    msg("상대방 이메일과 연결 상태를 확인해 주세요");
+  } finally {
+    btn.disabled = false;
+  }
+}
+async function sendLink() {
+  try {
+    await navigator.share({
+      title: "알뜰살뜰",
+      text: "우리 가계부에 초대해요",
+      url: $("#shareLink").value,
+    });
+  } catch {}
+}
+async function copyField(id) {
+  const field = document.getElementById(id);
+  try {
+    await navigator.clipboard.writeText(field.value);
+    msg("복사했어요");
+  } catch {
+    field.select();
+    msg("선택한 내용을 복사해 주세요");
+  }
+}
+async function recoveryCode() {
+  if (!confirm("새 코드를 발급하면 이전 코드는 만료돼요. 발급할까요?")) return;
+  try {
+    const code = await rpc("code");
+    popup(
+      title("아이디 복구 코드") +
+        `<p class=space>코드를 가진 사람은 내 가입 이메일을 확인할 수 있어요. 암호 앱 등 안전한 곳에 따로 보관하세요.</p><input id=codeValue class="field space" readonly><button class="primary wide" onclick="copyField('codeValue')">코드 복사</button>`,
+    );
+    $("#codeValue").value = code;
+  } catch {
+    msg("발급할 수 없어요. 연결 상태를 확인해 주세요");
+  }
+}
+// Normal reads cover a month and previous fixed costs. Annual view requests one year.
+// A short list of unchanged keys prunes deleted, moved and now-private records.
+function rangeKey() {
+  return page === 2 ? month.slice(0, 4) : month;
+}
+async function readPeriod(full = false) {
+  const range = rangeKey(),
+    delta = !full && loaded === range;
+  const data = await rpc("read", {
+    month,
+    year: page === 2,
+    full,
+    since: delta ? rev : -1,
+  });
+  if (!data.cfg) return { rev: data.rev, db };
+  const value = { cats: base, ...data.cfg },
+    keep = new Set(data.keep);
+  for (const kind of ["rows", "events"]) {
+    const updated = new Set(data[kind].map((r) => r.id));
+    const retained = delta
+      ? (db[kind] || []).filter((r) =>
+          data.keep ? keep.has(kind + r.id) : !updated.has(r.id),
+        )
+      : [];
+    value[kind] = data[kind].concat(retained);
+  }
+  if (!valid(value)) throw Error("invalid book");
+  return { db: value, rev: data.rev, data, range };
+}
+function installPeriod(result) {
+  if (!result.data) return;
+  prior = result.data.prior;
+  counts = result.data.counts;
+  paired = result.data.paired;
+  loaded = result.range;
+  rev = result.rev;
+  db = result.db;
+  showMembers(db);
+}
+function recordDiff(before, after) {
+  const changes = [];
+  for (const kind of ["rows", "events"]) {
+    const old = new Map((before[kind] || []).map((r) => [r.id, r]));
+    for (const value of after[kind] || []) {
+      if (JSON.stringify(old.get(value.id)) !== JSON.stringify(value))
+        changes.push({ kind, id: value.id, value });
+      old.delete(value.id);
+    }
+    for (const id of old.keys()) changes.push({ kind, id });
+  }
+  return changes;
+}
+function configOf({ rows, events, ...cfg }) {
+  return cfg;
+}
+async function cloudApi(write) {
+  if (!upgraded) return legacyApi(write);
+  if (!write) return readPeriod();
+  const { db: next, rename, restore } = write;
+  if (!valid(next)) throw Error("invalid");
+  const before = restore ? await readPeriod(true) : { rev, db };
+  if (before.rev !== rev) throw Error("409");
+  const patch = {
+    rev,
+    changes: rename ? [] : recordDiff(before.db, next),
+    rename,
+  };
+  if (JSON.stringify(configOf(before.db)) !== JSON.stringify(configOf(next)))
+    patch.cfg = configOf(next);
+  try {
+    await rpc("write", patch);
+  } catch (e) {
+    if (e.message !== "STALE") throw e;
+    // Retry only fresh inserts with unchanged settings. Never overwrite a concurrent edit.
+    if (
+      restore ||
+      patch.cfg ||
+      rename ||
+      !patch.changes.length ||
+      patch.changes.some(
+        (c) => !c.value || (db[c.kind] || []).some((x) => x.id === c.id),
+      )
+    )
+      throw Error("409");
+    const fresh = await readPeriod();
+    if (
+      JSON.stringify(configOf(fresh.db)) !== JSON.stringify(configOf(db)) ||
+      patch.changes.some((c) => fresh.db[c.kind].some((x) => x.id === c.id))
+    )
+      throw Error("409");
+    await rpc("write", { ...patch, rev: fresh.rev });
+  }
+  try {
+    return await readPeriod();
+  } catch {
+    alert("저장은 완료됐어요. 최신 화면을 다시 불러올게요.");
+    location.reload();
+    throw Error("reload");
+  }
+}
+async function refreshPeriod() {
+  if (refreshing) return;
+  refreshing = true;
+  $("main").innerHTML =
+    '<section class="space muted" role=status>기록을 불러오고 있어요…</section>';
+  try {
+    while (loaded !== rangeKey()) {
+      const result = await readPeriod();
+      if (result.range === rangeKey()) installPeriod(result);
+    }
+    render();
+  } catch {
+    $("main").innerHTML =
+      '<section>기록을 불러오지 못했어요.<button class="wide soft" onclick="refreshPeriod()">다시 시도</button></section>';
+  } finally {
+    refreshing = false;
+  }
 }
 async function startCloud() {
-  try {
-    const config = CLOUD.url && CLOUD.key ? CLOUD : await (await fetch('/config.json',{cache:'no-store'})).json();
-    if (!config.url || !config.key) throw Error('Missing configuration');
-    client = supabase.createClient(config.url, config.key, {auth:{detectSessionInUrl:false}});
-  } catch {
-    $('header > div > button').style.display='none';
-    $('main').innerHTML='<section class=space><h2>Supabase 연결 설정이 필요해요</h2><p class=space>Cloudflare Workers의 Settings → Variables and Secrets에서 SUPABASE_URL과 SUPABASE_PUBLISHABLE_KEY를 확인한 뒤 다시 열어 주세요.</p><button class="wide soft space" onclick="location.reload()">다시 확인</button></section>';
-    return;
+  const hash = new URLSearchParams(location.hash.slice(1)),
+    query = new URLSearchParams(location.search);
+  const token = hash.get("join") || query.get("join");
+  if (hexToken.test(token || "")) {
+    localStorage.setItem(inviteKey, token);
+    history.replaceState(
+      null,
+      "",
+      "/" + (hash.has("join") ? "" : location.hash),
+    );
   }
-  $("header > div > button").style.display = "none";
+  const recovery = hash.get("type") === "recovery";
+  const authError = hash.has("error") || query.has("error");
+  const config =
+    CLOUD.url && CLOUD.key
+      ? CLOUD
+      : await (await fetch("/config.json", { cache: "no-store" })).json();
+  client = supabase.createClient(config.url, config.key, {
+    auth: { detectSessionInUrl: true, flowType: "implicit" },
+  });
   const {
     data: { session },
   } = await client.auth.getSession();
-  if (!session) return loginPage();
-  client.auth.onAuthStateChange((event) => {
-    if (event === "SIGNED_OUT") location.reload();
+  history.replaceState(null, "", "/");
+  if (authError)
+    return authForm("login", "링크가 만료됐어요. 새 메일을 요청해 주세요.");
+  if (!session) return authForm();
+  emailAddress = session.user.email;
+  client.auth.onAuthStateChange((event, next) => {
+    if (
+      event === "SIGNED_OUT" ||
+      (next?.user && next.user.id !== session.user.id)
+    )
+      location.replace(appURL);
   });
+  if (recovery) return authForm("reset");
+  let state;
+  try {
+    state = await rpc("status");
+    upgraded = true;
+  } catch (e) {
+    if (e.code !== "PGRST202" && e.code !== "42883") throw e;
+  }
+  if (upgraded) {
+    paired = state.paired;
+    if (pendingInvite()) {
+      if (!state.joined) {
+        try {
+          await rpc("join", { token: pendingInvite() });
+          state.joined = true;
+          paired = true;
+        } catch {
+          accountScreen(
+            "초대를 확인해 주세요",
+            `<p class=space>${esc(emailAddress)}</p><p class=space>초대받은 이메일로 인증했는지, 링크가 만료되거나 이미 사용됐는지 확인해 주세요.</p><button class="primary wide" onclick="signOut()">다른 계정으로 로그인</button><button class=wide onclick="forgetInvite()">초대 닫기</button>`,
+          );
+          return;
+        }
+      } else msg("이미 가계부가 있어요. 기존 가계부를 유지합니다.");
+      localStorage.removeItem(inviteKey);
+    }
+    if (!state.joined) return welcome();
+  }
   room = "cloud";
   await sync(true);
-  if (!connected) return;
-  $("header > div > button").style.display = "";
-  $("header > div > button").hidden = false;
+  if (!connected) {
+    accountScreen(
+      "가계부 연결 확인",
+      `<p class=space>${upgraded ? "서버 연결을 확인해 주세요." : "기존 두 계정만 사용 가능한 상태예요. 신규 가입자는 서버 업데이트 후 참여할 수 있어요."}</p><button class="wide soft" onclick="location.reload()">다시 시도</button><button class=wide onclick="signOut()">로그아웃</button>`,
+    );
+    return;
+  }
+  headerControl().style.display = "";
+  headerControl().hidden = false;
   client
-    .channel("family")
+    .channel("ledger-" + session.user.id)
     .on(
       "postgres_changes",
-      { event: "UPDATE", schema: "public", table: "family_book" },
+      {
+        event: "UPDATE",
+        schema: "public",
+        table: upgraded ? "alt_ticks" : "family_book",
+        ...(upgraded ? { filter: "member=eq." + session.user.id } : {}),
+      },
       (x) => {
         if (x.new.rev > rev) {
           cloudPending = true;
@@ -86,8 +478,8 @@ async function startCloud() {
         }
       },
     )
-    .subscribe((status) => {
-      if (status === "SUBSCRIBED") sync();
+    .subscribe((s) => {
+      if (s === "SUBSCRIBED") sync();
     });
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) sync();
