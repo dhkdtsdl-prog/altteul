@@ -1359,7 +1359,16 @@ SOFTWARE.
     let selected = "";
     let scope = "all";
     const modern = () => cloud && typeof upgraded!=="undefined" && upgraded;
-    const events = () => (db.events || []).filter(e=>scope==="all" || !!e.personal===(scope==="mine"));
+    const orderOf = e => Number.isSafeInteger(e.createdOrder) ? e.createdOrder : 0;
+    function byRegistration(a, b) {
+      // Older records have no creation time. Keep their previous date ordering.
+      return orderOf(a) - orderOf(b) ||
+        (!orderOf(a) && (a.start.localeCompare(b.start) || b.end.localeCompare(a.end))) ||
+        a.id.localeCompare(b.id);
+    }
+    const events = () => (db.events || [])
+      .filter(e=>scope==="all" || !!e.personal===(scope==="mine"))
+      .sort(byRegistration);
     function scopeFilter(){
       if(!modern())return "";
       return '<div class="tabs scope" role="group" aria-label="일정 보기">'+["all","shared","mine"].map((key,i)=>
@@ -1495,11 +1504,7 @@ SOFTWARE.
         a = rows(),
         weeks = [];
       const sorted = events()
-        .filter((e) => e.start <= date(count) && e.end >= date(1))
-        .sort(
-          (a, b) =>
-            a.start.localeCompare(b.start) || b.end.localeCompare(a.end),
-        );
+        .filter((e) => e.start <= date(count) && e.end >= date(1));
       for (let start = 1 - offset; start <= count; start += 7) {
         const first = Math.max(1, start),
           end = Math.min(count, start + 6);
@@ -1601,14 +1606,16 @@ SOFTWARE.
         end = $("#toDay").value;
       if (!name || !isoDay(start) || !isoDay(end) || start > end)
         return msg("일정과 날짜를 확인해 주세요");
+      const previous = db.events || [];
+      const fields = { name, start, end, personal };
+      const next = id
+        ? previous.map(e => e.id === id ? { ...e, ...fields } : e)
+        : [...previous, {
+            id: uid(), ...fields,
+            createdOrder: previous.reduce((n, e) => Math.max(n, orderOf(e) + 1), Date.now()),
+          }];
       commit(
-        {
-          ...db,
-          events: [
-            ...(db.events||[]).filter((e) => e.id !== id),
-            { id: id || uid(), name, start, end, personal },
-          ],
-        },
+        { ...db, events: next },
         "일정을 저장했어요",
         () => {
           if (selected < start || selected > end) selected = start;
