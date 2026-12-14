@@ -230,7 +230,16 @@ async function setEnrollment(accepting) {
   }
 }
 function shareSettings() {
-  return `<p class="space muted" style="overflow-wrap:anywhere">${esc(emailAddress)}</p>${isOperator ? '<button class="wide soft space" onclick="operatorPanel()">운영 현황</button>' : ""}${upgraded ? `<button class="wide soft" onclick="invitePanel()">${paired ? "두 사람 연결 완료" : "상대방 초대하기"}</button><button class=wide onclick="recoveryCode()">아이디 복구 코드 발급</button>` : "<p class=notice>가계부 서버 업데이트 후 초대와 개인 일정이 활성화돼요.</p>"}`;
+  const email = `<p class="space muted" style="overflow-wrap:anywhere">${esc(emailAddress)}</p>`;
+  if (!upgraded) return email + '<p class=notice>가계부 서버 업데이트 후 초대와 개인 일정이 활성화돼요.</p>';
+  return email + `
+    <div class="space" style="display:grid;gap:12px;margin-bottom:8px">
+      ${isOperator ? `<button class="wide soft" style="min-height:46px" onclick="operatorPanel()">${I("chart-no-axes-column")} 운영 현황</button>` : ""}
+      <button class="wide soft" style="min-height:46px;${paired ? 'background:#fff;border:1px solid #badac9' : ''}" onclick="invitePanel()">
+        ${paired ? '<span aria-hidden="true">✓</span> 두 사람 연결 완료' : "상대방 초대하기"}
+      </button>
+    </div>
+    <button class=wide onclick="recoveryCode()">아이디 복구 코드 발급</button>`;
 }
 function invitePanel() {
   popup(
