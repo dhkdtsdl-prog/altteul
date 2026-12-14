@@ -894,6 +894,8 @@
     .calgrid .block {letter-spacing:-.02em}
     .calgrid .cal {padding-top:10px}
     
+    .pair.schedule-dates {grid-template-columns:minmax(0,1fr);gap:0}
+    .schedule-dates label {margin:12px 0 5px}
     .pair > div, .pair .field { min-width:0; max-width:100%; box-sizing:border-box }
     .pair input[type=date] {display:block; appearance:none; -webkit-appearance:none; text-align:left; line-height:23px}
     .pair input::-webkit-date-and-time-value { text-align:left; margin:0; min-width:0 }
@@ -1515,7 +1517,7 @@ SOFTWARE.
       };
       popup(
         title(id ? "일정 수정" : "일정 추가") +
-          `<form onsubmit="saveEvent(event,'${id}')"><label for=eventName>일정</label><input required maxlength=60 class=field id=eventName placeholder="예) 제주 여행" value="${esc(e.name)}"><div class=pair><div><label for=fromDay>시작일</label><input required type=date class=field id=fromDay min=1900-01-01 max=2050-12-31 value="${e.start}" onchange="adjustEnd(this)"></div><div><label for=toDay>종료일</label><input required type=date class=field id=toDay min="${e.start}" max=2050-12-31 value="${e.end}"></div></div><button class="primary wide">저장하기</button>${id ? `<button type=button class="red wide space" onclick="deleteEvent('${id}')">일정 삭제</button>` : ""}</form>`,
+          `<form onsubmit="saveEvent(event,'${id}')"><label for=eventName>일정</label><input required maxlength=60 class=field id=eventName placeholder="예) 제주 여행" value="${esc(e.name)}"><div class="pair schedule-dates"><div><label for=fromDay>시작일</label><input required type=date class=field id=fromDay min=1900-01-01 max=2050-12-31 value="${e.start}" onchange="adjustEnd(this)"></div><div><label for=toDay>종료일</label><input required type=date class=field id=toDay min="${e.start}" max=2050-12-31 value="${e.end}"></div></div><button class="primary wide">저장하기</button>${id ? `<button type=button class="red wide space" onclick="deleteEvent('${id}')">일정 삭제</button>` : ""}</form>`,
       );
       $("#eventName").focus();
     }
