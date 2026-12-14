@@ -25,3 +25,5 @@ export async function api(i, op, p = {}) {
     await db.query("select public.alt_api($1,$2) d", [op, JSON.stringify(p)])
   ).rows[0].d;
 }
+await db.exec("alter table auth.users add column created_at timestamptz default now(), add column raw_user_meta_data jsonb")
+await db.exec(fs.readFileSync(new URL('../income-names.sql',import.meta.url),'utf8'))

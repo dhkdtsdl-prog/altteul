@@ -891,6 +891,11 @@
     .pair > div, .pair .field { min-width:0; max-width:100%; box-sizing:border-box }
     .pair input[type=date] {display:block; appearance:none; -webkit-appearance:none; text-align:left; line-height:23px}
     .pair input::-webkit-date-and-time-value { text-align:left; margin:0; min-width:0 }
+    .income-people {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:14px}
+    .income-people button {min-width:0;min-height:42px;height:auto;padding:9px 12px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+    #choices .line {flex-wrap:wrap;row-gap:4px;margin-bottom:6px}
+    #choices .income-people + .line {margin-top:10px}
+    .cash input {min-width:0}
     .cat-actions {display:flex; gap:14px}
     .cat-actions button,.rename {color:var(--g);font-size:14px}
     .item .edit-row {width:15px;height:15px;color:#819289}
@@ -1273,12 +1278,38 @@ SOFTWARE.
       render();
       scrollTo(0, 0);
     }
+    // Saved person keys stay stable across display name edits and JSON restores.
+    let profileLabels = ["",""], ownSlot = 0;
+    function personLabel(key) {
+      const i=people.indexOf(key);
+      if (i<0 || !modern()) return key||"";
+      const label=profileLabels[i];
+      if (label) return label===profileLabels[1-i] ? label+(i===ownSlot?" (나)":" (상대방)") : label;
+      return key!=="우리A" && key!=="우리B" ? key : i===ownSlot ? (myName||"나") : "상대방";
+    }
+    async function readProfiles(){
+      try {
+        const {data,error}=await client.rpc("alt_income_names");
+        if(!error && Array.isArray(data))return data;
+      }catch{}
+      return [];
+    }
+    function applyProfiles(profiles){
+      const self=profiles.find(p=>p.mine);
+      if(!self)return false;
+      const next=["",""];
+      for(const p of profiles)next[p.slot]=p.label||"";
+      const changed=ownSlot!==self.slot||next.some((v,i)=>v!==profileLabels[i]);
+      ownSlot=self.slot;
+      profileLabels=next;
+      return changed;
+    }
     function list(a) {
       return (
         a
           .map(
             (r) =>
-              `<button class=item onclick="entry('${r.id}')"><span class=badge style="background:${["#fff1e3", "#eef0fc", "#e0f5ec", "#e0f5ec", "#fdf1cd"][r.t]};color:${["#ba7341", "#7471ad", "#157755", "#157755", "#987224"][r.t]}">${I({ 외식비: "utensils", 식음료: "coffee", 반려동물: "paw-print", 교통비: "car", 여가비: "heart", 경조사비: "gift" }[r.cat] || ["shopping-bag", "receipt-text", "wallet", "coins", "piggy-bank"][r.t])}</span><span class=grow>${esc(r.cat)} ${r.person || ""}<small>${+r.date.slice(5, 7)}월 ${+r.date.slice(8)}일 · ${names[r.t]}${r.note ? " · " + esc(r.note) : ""}</small></span><b class="${r.t === 4 ? "gold" : r.t >= 2 ? "income" : "expense"}">${r.t >= 2 && r.t !== 4 ? "+" : r.t === 4 ? "" : "-"}${page === 4 ? full(r.amount) : money(r.amount)}</b><span class=tiny aria-label="기록 수정">${I("pencil").replace("<svg",'<svg class="edit-row"')}</span></button>`,
+              `<button class=item onclick="entry('${r.id}')"><span class=badge style="background:${["#fff1e3", "#eef0fc", "#e0f5ec", "#e0f5ec", "#fdf1cd"][r.t]};color:${["#ba7341", "#7471ad", "#157755", "#157755", "#987224"][r.t]}">${I({ 외식비: "utensils", 식음료: "coffee", 반려동물: "paw-print", 교통비: "car", 여가비: "heart", 경조사비: "gift" }[r.cat] || ["shopping-bag", "receipt-text", "wallet", "coins", "piggy-bank"][r.t])}</span><span class=grow>${esc(r.cat)} ${esc(personLabel(r.person))}<small>${+r.date.slice(5, 7)}월 ${+r.date.slice(8)}일 · ${names[r.t]}${r.note ? " · " + esc(r.note) : ""}</small></span><b class="${r.t === 4 ? "gold" : r.t >= 2 ? "income" : "expense"}">${r.t >= 2 && r.t !== 4 ? "+" : r.t === 4 ? "" : "-"}${page === 4 ? full(r.amount) : money(r.amount)}</b><span class=tiny aria-label="기록 수정">${I("pencil").replace("<svg",'<svg class="edit-row"')}</span></button>`,
           )
           .join("") ||
         `<div class=empty>${I("receipt-text")}아직 기록이 없어요</div>`
@@ -1296,7 +1327,7 @@ SOFTWARE.
               ? people
                   .map((p) => {
                     let part = b.filter((r) => r.person === p);
-                    return `<p class="green space">${p} · ${money(sum(part))} ${i === 2 ? "(수당 " + money(sum(part.filter((r) => r.cat !== "기본급"))) + ")" : ""}</p>`;
+                    return `<p class="green space">${esc(personLabel(p))} · ${money(sum(part))} ${i === 2 ? "(수당 " + money(sum(part.filter((r) => r.cat !== "기본급"))) + ")" : ""}</p>`;
                   })
                   .join("")
               : ""
@@ -1305,7 +1336,7 @@ SOFTWARE.
             .sort((a, b) => b[1] - a[1])
             .map(
               ([c, n]) =>
-                `<div class=space><div class=line><span>${esc(c)}</span>${money(n)}</div>${[2, 3].includes(i) && n ? "<small>" + people.map((p) => p + " " + money(sum(b.filter((r) => r.person === p && r.cat === c)))).join(" · ") + "</small>" : ""}<div class=bar><i style="width:${t.v[i] ? (n / t.v[i]) * 100 : 0}%"></i></div></div>`,
+                `<div class=space><div class=line><span>${esc(c)}</span>${money(n)}</div>${[2, 3].includes(i) && n ? "<small>" + people.map((p) => esc(personLabel(p)) + " " + money(sum(b.filter((r) => r.person === p && r.cat === c)))).join(" · ") + "</small>" : ""}<div class=bar><i style="width:${t.v[i] ? (n / t.v[i]) * 100 : 0}%"></i></div></div>`,
             )
             .join("")}</details>`;
         })
@@ -1629,7 +1660,7 @@ ${assets()}<section><div class=line><h2>최근 내역</h2><button class=tiny onc
               filter === r.t ||
               (filter === 5 && [2, 3].includes(r.t)) ||
               (filter === 6 && r.t < 2)) &&
-            [r.cat, r.note, r.person].join(" ").includes(q),
+            [r.cat, r.note, personLabel(r.person)].join(" ").includes(q),
         );
       $("#results").innerHTML =
         `<p class="muted space">${a.length}건 · ${filter === -1 ? "남은 금액 " + money(totals(a).left) : "합계 " + money(sum(a))}</p>` +
@@ -1638,7 +1669,7 @@ ${assets()}<section><div class=line><h2>최근 내역</h2><button class=tiny onc
 
     function resetForm() {
       mode = 0;
-      person = 0;
+      person = ownSlot;
       more = false;
       editing = "";
       cat = "";
@@ -1650,7 +1681,7 @@ ${assets()}<section><div class=line><h2>최근 내역</h2><button class=tiny onc
       let r = db.rows.find((x) => x.id === id);
       editing = id;
       mode = r?.t ?? t;
-      person = Math.max(0, people.indexOf(r?.person));
+      person = people.includes(r?.person) ? people.indexOf(r.person) : ownSlot;
       cat = r?.cat || db.cats[mode][j] || "";
       more = !!cat;
       popup("<div id=editor></div>");
@@ -1681,7 +1712,7 @@ ${assets()}<section><div class=line><h2>최근 내역</h2><button class=tiny onc
       if (!a.includes(cat)) cat = a[0];
       $("#choices").innerHTML =
         ([2, 3].includes(mode)
-          ? `<div class=chips>${people.map((n, i) => `<button type=button class="${person === i ? "on" : ""}" onclick="person=${i};choices()">${n}</button>`).join("")}</div>`
+          ? `<div class="chips income-people" role=group aria-label="수입 주인">${people.map((n, i) => `<button type=button aria-pressed="${person===i}" class="${person === i ? "on" : ""}" onclick="person=${i};choices()">${esc(personLabel(n))}</button>`).join("")}</div>`
           : "") +
         `<div class="line space"><h3>항목</h3><div class=cat-actions><button type=button class=tiny onclick="changeCat(db.cats[mode].indexOf(cat),false,true)">${I("pencil")} 이름 수정</button><button type=button class=tiny onclick="addCat(mode,true)">${I("plus")} 항목 추가</button></div></div><div class=chips>${order
           .slice(0, more ? undefined : 8)
@@ -1839,7 +1870,7 @@ ${assets()}<section><div class=line><h2>최근 내역</h2><button class=tiny onc
     }
     function editMyName() {
       popup(title(myName ? "내 이름 수정" : "내 이름 설정") +
-        `<form onsubmit="saveMyName(event)"><p class="muted space">현재 로그인한 계정의 오른쪽 상단에 표시할 이름이에요.</p><label for=myNameInput>내 이름</label><input id=myNameInput class=field required maxlength=20 autocomplete=given-name placeholder="이름을 입력해 주세요"><p class="red space" role=alert></p><button class="primary wide">저장하기</button></form>`);
+        `<form onsubmit="saveMyName(event)"><p class="muted space">오른쪽 상단과 둘이 보는 수입 내역에 표시할 이름이에요.</p><label for=myNameInput>내 이름</label><input id=myNameInput class=field required maxlength=20 autocomplete=given-name placeholder="이름을 입력해 주세요"><p class="red space" role=alert></p><button class="primary wide">저장하기</button></form>`);
       $("#myNameInput").value = myName;
     }
     async function saveMyName(event) {
@@ -1856,7 +1887,8 @@ ${assets()}<section><div class=line><h2>최근 내역</h2><button class=tiny onc
         const {data, error} = await client.auth.updateUser({data:{altteul_name:name}});
         if (error || data.user.id !== accountId) throw Error();
         setAccountName(data.user);
-        if (form.isConnected) modal.close();
+        if(modern())profileLabels[ownSlot]=myName;
+        if (form.isConnected) {modal.close();render()}
         msg("내 이름을 저장했어요");
       } catch {
         errorText.textContent = "저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요.";
@@ -2035,7 +2067,7 @@ ${assets()}<section><div class=line><h2>최근 내역</h2><button class=tiny onc
       if (!k) return render();
       let old = rev;
       try {
-        let res = await api(k);
+        const [res,profiles] = await Promise.all([api(k),modern()?readProfiles():[]]);
         if(modern() && (refreshing || (res.range && res.range!==rangeKey())))return;
         if (!valid(res.db)) throw Error();
         if (
@@ -2049,7 +2081,8 @@ ${assets()}<section><div class=line><h2>최근 내역</h2><button class=tiny onc
           connected = true;
           cloudPending = false;
         }
-        if (res.rev !== rev || first) {
+        const renamed=applyProfiles(profiles);
+        if (res.rev !== rev || first || renamed) {
           if (!cloud) room = localStorage.room = k;
           rev = res.rev;
           if(modern())installPeriod(res);

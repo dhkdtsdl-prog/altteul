@@ -95,3 +95,17 @@ await assert.rejects(api(7, "create"), /PAUSED/);
 await api(1, "enrollment", { accepting: true });
 await api(7, "create");
 console.log("PASS operator");
+await db.exec("reset role; update auth.users set raw_user_meta_data=jsonb_build_object('altteul_name','이름'||right(id::text,1))")
+async function labels(i){
+ await api(i,'status')
+ return (await db.query("select * from public.alt_income_names()")).rows
+}
+assert.deepEqual((await labels(1)).map(r=>r.label),['이름1','이름2'])
+assert.deepEqual((await labels(4)).map(r=>r.mine),[false,true])
+assert.deepEqual((await labels(3)).map(r=>r.label),['이름3','이름4'])
+await db.exec("reset role;update auth.users set raw_user_meta_data=jsonb_build_object('altteul_name','새이름') where right(id::text,1)='4'")
+assert.equal((await labels(3))[1].label,'새이름')
+assert.equal((await labels(7)).length,1)
+await db.exec("set role anon")
+await assert.rejects(db.query("select * from public.alt_income_names()"))
+console.log("PASS income names")
