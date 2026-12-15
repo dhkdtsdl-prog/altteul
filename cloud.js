@@ -105,10 +105,7 @@ async function submitAccount(ev, mode) {
     return report("두 비밀번호가 달라요.");
   const signup = mode === "signup",
     recover = mode === "recover";
-  if (
-    (signup || mode === "login") &&
-    !/^[a-z0-9_]{4,24}$/.test(id)
-  )
+  if ((signup || mode === "login") && !/^[a-z0-9_]{4,24}$/.test(id))
     return report("아이디는 영문, 숫자, 밑줄로 4~24자를 입력해 주세요.");
   const name = $("#nickname")?.value.trim();
   if (signup && !name) return report("이름을 입력해 주세요.");
@@ -237,6 +234,7 @@ async function operatorPanel() {
       <div class="notice"><p class=line>연결 계정 <b>${Number(info.accounts)}명</b></p>
       <p class=line>연결 완료 <b>${Number(info.pairs)}쌍</b></p>
       <p class=line>혼자 사용 중 <b>${Number(info.singles)}곳</b></p></div>
+      <button class="primary wide" style="margin-top:6px" onclick="memberPanel()">회원 관리</button>
       <p class=space>새 가계부 생성 · ${info.accepting ? "허용 중" : "일시 중지"}</p>
       <p class="muted space">기존 가계부와 상대방 초대, 로그인에는 영향이 없어요.</p>
       <button class="wide soft space" onclick="setEnrollment(${!info.accepting})">${info.accepting ? "새 가계부 생성 잠시 중지" : "새 가계부 생성 재개"}</button>`,
@@ -244,6 +242,138 @@ async function operatorPanel() {
   } catch {
     msg("운영 권한과 연결 상태를 확인해 주세요");
   }
+}
+const memberState = { none: "미연결", single: "혼자 사용", pair: "연결 완료" };
+function memberDate(value) {
+  if (!value) return "기록 없음";
+  const d = new Date(new Date(value).getTime() + 9 * 3600000);
+  return d.toISOString().slice(0, 16).replace("T", " ").replaceAll("-", ".");
+}
+async function memberPanel(query = "", filter = "all") {
+  if (!isOperator) return;
+  popup(
+    title("회원 관리") +
+      "<p id=memberLoading class=space>회원 목록을 불러오고 있어요…</p>",
+  );
+  const loading = $("#memberLoading");
+  try {
+    const { data: members, error } = await client.rpc("alt_members");
+    if (!loading.isConnected || !modal.open) return;
+    if (error || !Array.isArray(members)) throw error;
+    popup(
+      title("회원 관리") +
+        `
+ <div class=line style="margin:12px 0"><button id=membersBack class=tiny style="min-height:40px">‹ 운영 현황</button><strong>전체 ${members.length}명</strong><button id=membersRefresh class=soft>새로고침</button></div>
+ <input class=field type=search id=membersSearch aria-label="회원 검색" placeholder="아이디 · 닉네임 · UID 검색" autocomplete=off>
+ <div class=line style="margin:14px 0 6px"><select id=membersFilter aria-label="연결 상태" style="max-width:65%;font-size:15px;padding:8px;border-radius:10px;background:#eef6ef;color:#17674e;border:none"><option value=all>전체 회원</option>
+ ${Object.entries(memberState)
+   .map(
+     ([k, v]) =>
+       `<option value="${k}">${v} · ${members.filter((m) => m.status === k).length}명</option>`,
+   )
+   .join("")}</select><small id=membersCount role=status></small></div>
+ <div id=memberList></div><p class="muted space">한국 시간 기준 · 회원의 일정과 가계부 내역은 표시하지 않아요.</p>`,
+    );
+    const input = $("#membersSearch"),
+      select = $("#membersFilter"),
+      list = $("#memberList");
+    input.value = query;
+    select.value = filter;
+    $("#membersBack").onclick = operatorPanel;
+    $("#membersRefresh").onclick = () => memberPanel(input.value, select.value);
+    function draw() {
+      const q = input.value.trim().toLowerCase();
+      const shown = members.filter(
+        (m) =>
+          (select.value === "all" || select.value === m.status) &&
+          [m.handle, m.name, m.uid].some((x) =>
+            (x || "").toLowerCase().includes(q),
+          ),
+      );
+      $("#membersCount").textContent = shown.length + "명 표시";
+      list.innerHTML = shown.length
+        ? ""
+        : '<p class="space muted">일치하는 회원이 없어요.</p>';
+      for (const m of shown) {
+        const entry = document.createElement("details");
+        entry.style = "border-bottom:1px solid #e6ece7;overflow-wrap:anywhere";
+        entry.innerHTML = `<summary style="display:flex;align-items:center;gap:8px;padding:16px 0;cursor:pointer">
+ <span style="flex:1;min-width:0"><strong>${esc(m.name || "닉네임 없음")}</strong>${m.self ? " <small>운영자</small>" : ""}<small style="display:block;margin-top:4px">${esc(m.handle || "아이디 없음")}</small></span>
+ <span style="font-size:12px;padding:5px 8px;border-radius:12px;background:${m.status === "pair" ? "#def4e7" : "#f1f3ef"};color:#355648">${memberState[m.status]}</span>⌄</summary>
+ <div style="padding:12px 14px;margin-bottom:14px;background:#f6f8f5;border-radius:14px;font-size:14px;line-height:1.7">
+ ${m.status === "pair" ? `<p>상대방 · ${esc(m.partnerName || "닉네임 없음")} (${esc(m.partner || "아이디 없음")})</p>` : ""}
+ ${m.mapped ? "" : "<p>아이디 연결 미완료 · 가입 시 입력값 표시</p>"}
+ <p>가입일 · ${memberDate(m.created)}</p><p>최근 로그인 · ${memberDate(m.last)}</p>
+ <small style="display:block;user-select:text;margin:6px 0">UID · ${esc(m.uid)}</small>
+ ${m.self ? "" : '<button class=wide style="color:#b83639;background:#fff;min-height:44px;margin-top:8px">회원 탈퇴 · 계정 삭제</button>'}</div>`;
+        if (!m.self)
+          entry.querySelector("button").onclick = () =>
+            confirmRemoval(m, input.value, select.value);
+        list.append(entry);
+      }
+    }
+    input.oninput = select.onchange = draw;
+    draw();
+  } catch {
+    if (loading.isConnected)
+      loading.textContent =
+        "회원 목록을 열 수 없어요. 운영 권한과 연결 상태를 확인해 주세요.";
+  }
+}
+function confirmRemoval(m, q, filter) {
+  if (!isOperator || m.self) return;
+  const id = m.handle || m.uid;
+  const effect =
+    m.status === "pair"
+      ? "이 회원의 개인 일정은 삭제돼요. 상대방의 계정과 공유 가계부, 공유 일정은 유지돼요."
+      : m.status === "single"
+        ? "혼자 사용하는 가계부와 모든 기록, 일정이 함께 삭제돼요."
+        : "연결된 가계부가 없어요. 진행 중인 연결 요청도 취소돼요.";
+  popup(
+    title("회원 탈퇴 처리") +
+      `
+ <div class=notice style="overflow-wrap:anywhere"><strong>${esc(m.name || "닉네임 없음")} · ${esc(id)}</strong><br><small>UID · ${esc(m.uid)}</small></div>
+ <p class=space>${effect}</p><p class=space style="color:#ae3439">계정을 영구 삭제하면 되돌릴 수 없어요.</p>
+ <label for=removeCheck>확인을 위해 ${m.handle ? "아이디" : "UID"}를 입력해 주세요.</label><input class=field id=removeCheck autocomplete=off autocapitalize=none spellcheck=false>
+ <p id=removeResult role=status class=space></p>
+ <button id=removeNow class="primary wide" disabled style="background:#b73739;opacity:.45">영구 삭제</button>
+ <button class="wide space" id=removeCancel>목록으로 돌아가기</button>`,
+  );
+  const check = $("#removeCheck"),
+    btn = $("#removeNow"),
+    back = $("#removeCancel"),
+    status = $("#removeResult");
+  back.onclick = () => memberPanel(q, filter);
+  check.oninput = () => {
+    btn.disabled = check.value !== id;
+    btn.style.opacity = btn.disabled ? ".45" : "1";
+  };
+  btn.onclick = async () => {
+    if (check.value !== id || btn.disabled) return;
+    btn.disabled = check.disabled = back.disabled = true;
+    status.textContent = "처리 중이에요…";
+    try {
+      const { data, error } = await client.functions.invoke(
+        "alt-remove-member",
+        {
+          body: {
+            uid: m.uid,
+            confirmation: check.value,
+            status: m.status,
+            partnerId: m.partnerId,
+          },
+        },
+      );
+      if (!btn.isConnected || !modal.open) return;
+      if (error || data?.result !== "removed") throw error;
+      await memberPanel(q, filter);
+      msg("계정을 삭제했어요");
+    } catch {
+      status.textContent =
+        "삭제 결과를 확인할 수 없어요. 목록을 새로고침하고 권한과 연결 상태를 확인해 주세요.";
+      back.disabled = false;
+    }
+  };
 }
 async function setEnrollment(accepting) {
   if (
