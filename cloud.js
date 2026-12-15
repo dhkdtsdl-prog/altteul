@@ -234,8 +234,8 @@ function welcome(message = "") {
   accountScreen(
     "우리 가계부 시작하기",
     `<p class="space muted">${esc(emailAddress)}</p><p class=space>먼저 가입했다면 새 가계부를 만들고 상대방을 초대하세요. 초대받았다면 받은 링크를 열어 주세요.</p>
- <button class="primary wide" onclick="createBook(this)">새 가계부 만들기</button>
- <form onsubmit="useLink(event)"><label for=joinUrl>받은 초대 링크</label><input type=url required class=field id=joinUrl placeholder="여기에 붙여넣기"><button class="wide soft">초대 수락</button></form><button class=wide onclick="signOut()">로그아웃</button>`,
+ <button class="primary wide" style="margin-top:16px" onclick="createBook(this)">새 가계부 만들기</button>
+ <form onsubmit="useLink(event)"><label for=joinUrl>받은 초대 링크</label><input type=url required class=field id=joinUrl placeholder="여기에 붙여넣기"><button class="wide soft" style="margin-top:14px;min-height:46px">초대 수락</button></form><button class=wide onclick="signOut()">로그아웃</button>`,
   );
   report(message);
 }
@@ -534,6 +534,10 @@ async function startCloud() {
   history.replaceState(null, "", "/");
   if (authError)
     return authForm("login", "링크가 만료됐어요. 새 메일을 요청해 주세요.");
+  const signupReturn = hash.get("type") === "signup" && hash.has("access_token");
+  if (signupReturn && (!session?.user?.email_confirmed_at ||
+      session.access_token !== hash.get("access_token")))
+    return authForm("login", "인증 결과를 확인할 수 없어요. 가입한 이메일로 로그인해 주세요.");
   if (!session) return authForm();
   emailAddress = session.user.email;
   client.auth.onAuthStateChange((event, next) => {
@@ -544,6 +548,15 @@ async function startCloud() {
       location.replace(appURL);
   });
   if (recovery) return authForm("reset");
+  if (signupReturn) {
+    accountScreen("이메일 인증이 완료됐어요", `
+      <p class="notice">이 브라우저에서는 이미 로그인됐어요.</p>
+      <p class="space" style="line-height:1.65">홈 화면에 설치한 알뜰살뜰 앱으로 돌아가 가입한 이메일과 비밀번호로 로그인해 주세요.</p>
+      ${pendingInvite() ? '<p class="space muted">초대로 가입했다면 앱에서 받은 초대 링크를 열거나 아래 버튼으로 연결을 계속하세요.</p>' : ""}
+      <button class="primary wide" style="margin-top:22px" onclick="location.replace(appURL)">여기서 계속하기</button>
+      <button class="wide" style="margin-top:12px" onclick="signOut()">이 브라우저에서 로그아웃</button>`);
+    return;
+  }
   let state;
   try {
     state = await rpc("status");
