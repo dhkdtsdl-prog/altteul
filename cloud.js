@@ -58,6 +58,75 @@ async function signOut() {
   if (error) return msg("로그아웃하지 못했어요. 연결을 확인해 주세요.");
   location.replace(appURL);
 }
+function signupRedirect() {
+  const token = pendingInvite();
+  return appURL + (token ? "?join=" + token : "");
+}
+function mailDelay(error) {
+  if (error?.status !== 429) return 0;
+  const seconds = error.message?.match(/after (\d+) seconds?/i);
+  return seconds ? Math.max(1, Number(seconds[1])) : 0;
+}
+function verifyEmail(email, name, delay = 60, limited = false) {
+  const at = email.lastIndexOf("@");
+  const masked = (at > 1 ? email[0] : "") + "••••" + email.slice(at);
+  accountScreen("💌 이메일을 확인해 주세요", `
+    <p class="notice"><strong id="recipient"></strong><br>${limited && !delay ? "아직 인증이 완료되지 않았어요. 메일을 확인하거나 다시 요청해 주세요." : limited ? "지금은 인증 메일을 다시 요청할 수 없어요. 먼저 받은 메일을 확인해 주세요." : "이 주소로 인증 메일을 요청했어요."}</p>
+    <p style="line-height:1.6;overflow-wrap:anywhere"><span id="greeting"></span>메일 속 인증 링크를 열면 가입이 완료돼요.</p>
+    <p class="muted space">메일이 보이지 않으면 스팸함도 확인해 주세요. 이미 가입했다면 바로 로그인할 수 있어요.</p>
+    <div style="display:grid;gap:12px;margin-top:22px">
+      <button id="verified" class="wide primary">인증 완료했어요 · 로그인하기</button>
+      <button id="resend" class="wide soft" style="min-height:46px" disabled>인증 메일 다시 보내기</button>
+      <button id="correctEmail" style="min-height:44px">이메일 주소 다시 입력하기</button>
+    </div>`);
+  $("#recipient").textContent = masked;
+  $("#greeting").textContent = name ? name + "님, " : "";
+  $(".account h2").tabIndex = -1;
+  $(".account h2").focus();
+  const resend = $("#resend");
+  let until = Date.now() + delay * 1000;
+  function tick() {
+    if (!resend.isConnected) return;
+    const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+    resend.disabled = left > 0;
+    resend.textContent = "인증 메일 다시 보내기" + (left ? " (" + left + "초)" : "");
+    if (left) setTimeout(tick, 1000);
+  }
+  tick();
+  $("#verified").onclick = () => {
+    authForm();
+    $("#email").value = email;
+    $("#password").focus();
+  };
+  $("#correctEmail").onclick = () => {
+    authForm("signup");
+    $("#nickname").value = name;
+    $("#email").value = email;
+    $("#email").select();
+  };
+  resend.onclick = async () => {
+    if (resend.disabled) return;
+    resend.disabled = true;
+    resend.textContent = "요청 중…";
+    report("");
+    try {
+      const { error } = await client.auth.resend({
+        type: "signup", email, options: { emailRedirectTo: signupRedirect() },
+      });
+      if (error) throw error;
+      if (!resend.isConnected) return;
+      until = Date.now() + 60000;
+      report("인증 메일을 다시 요청했어요. 가장 최근 메일을 확인해 주세요.");
+    } catch (error) {
+      if (!resend.isConnected) return;
+      if (error.status === 429) {
+        until = Date.now() + (mailDelay(error) || 60) * 1000;
+        report("발송 횟수가 제한됐어요. 먼저 받은 메일을 확인하거나 잠시 후 다시 시도해 주세요.");
+      } else report("재발송 요청에 실패했어요. 이메일 주소와 연결 상태를 확인해 주세요.");
+    }
+    tick();
+  };
+}
 function authForm(mode = "login", message = "") {
   const login = mode === "login",
     signup = mode === "signup",
@@ -93,6 +162,7 @@ async function submitAccount(ev, mode) {
   const btn = ev.target.querySelector("button"),
     email = $("#email")?.value.trim(),
     password = $("#password")?.value;
+  if (btn.disabled) return;
   btn.disabled = true;
   report("확인하고 있어요…");
   try {
@@ -111,24 +181,22 @@ async function submitAccount(ev, mode) {
     let response;
     if (mode === "signup") {
       const check = await client.rpc("alt_email", { code: "" });
+      if (!btn.isConnected) return;
       if (check.error)
         return report("가계부 서버 업데이트가 끝나면 가입할 수 있어요.");
       const name = $("#nickname").value.trim();
       if (!name) return report("내 이름을 입력해 주세요.");
-      const token = pendingInvite();
       response = await client.auth.signUp({
         email,
         password,
         options: {
           data: { altteul_name: name },
-          emailRedirectTo: appURL + (token ? "?join=" + token : ""),
+          emailRedirectTo: signupRedirect(),
         },
       });
+      if (!btn.isConnected) return;
       if (!response.error && !response.data.session)
-        return authForm(
-          "login",
-          "메일의 인증 링크를 열어 주세요. 이미 가입했다면 로그인하세요.",
-        );
+        return verifyEmail(email, name);
     } else if (mode === "forgot") {
       response = await client.auth.resetPasswordForEmail(email, {
         redirectTo: appURL,
@@ -143,6 +211,12 @@ async function submitAccount(ev, mode) {
     if (response.error) throw response.error;
     location.replace(appURL);
   } catch (e) {
+    if (!btn.isConnected) return;
+    if (mode === "signup" && e.status === 429 &&
+        (e.code === "over_email_send_rate_limit" || mailDelay(e)))
+      return verifyEmail(email, $("#nickname").value.trim(), mailDelay(e) || 60, true);
+    if (mode === "login" && e.code === "email_not_confirmed")
+      return verifyEmail(email, "", 0, true);
     report(
       e.status === 429
         ? "메일 요청이 많아요. 잠시 후 다시 시도해 주세요."
