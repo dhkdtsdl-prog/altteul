@@ -24,7 +24,7 @@ async function legacyApi(data) {
 }
 let upgraded = false,
   paired = false,
-  emailAddress = "",
+  loginLabel = "",
   loaded = "",
   prior = 0,
   counts = {},
@@ -58,184 +58,142 @@ async function signOut() {
   if (error) return msg("로그아웃하지 못했어요. 연결을 확인해 주세요.");
   location.replace(appURL);
 }
-function signupRedirect() {
-  const token = pendingInvite();
-  return appURL + (token ? "?join=" + token : "");
+async function pairAction(op, val = "") {
+  const { data, error } = await client.rpc("alt_pair", { op, val });
+  if (error) throw error;
+  return data;
 }
-function mailDelay(error) {
-  if (error?.status !== 429) return 0;
-  const seconds = error.message?.match(/after (\d+) seconds?/i);
-  return seconds ? Math.max(1, Number(seconds[1])) : 0;
-}
-function verifyEmail(email, name, delay = 60, limited = false) {
-  const at = email.lastIndexOf("@");
-  const masked = (at > 1 ? email[0] : "") + "••••" + email.slice(at);
-  accountScreen("💌 이메일을 확인해 주세요", `
-    <p class="notice"><strong id="recipient"></strong><br>${limited && !delay ? "아직 인증이 완료되지 않았어요. 메일을 확인하거나 다시 요청해 주세요." : limited ? "지금은 인증 메일을 다시 요청할 수 없어요. 먼저 받은 메일을 확인해 주세요." : "이 주소로 인증 메일을 요청했어요."}</p>
-    <p style="line-height:1.6;overflow-wrap:anywhere"><span id="greeting"></span>메일 속 인증 링크를 열면 가입이 완료돼요.</p>
-    <p class="muted space">메일이 보이지 않으면 스팸함도 확인해 주세요. 이미 가입했다면 바로 로그인할 수 있어요.</p>
-    <div style="display:grid;gap:12px;margin-top:22px">
-      <button id="verified" class="wide primary">인증 완료했어요 · 로그인하기</button>
-      <button id="resend" class="wide soft" style="min-height:46px" disabled>인증 메일 다시 보내기</button>
-      <button id="correctEmail" style="min-height:44px">이메일 주소 다시 입력하기</button>
-    </div>`);
-  $("#recipient").textContent = masked;
-  $("#greeting").textContent = name ? name + "님, " : "";
-  $(".account h2").tabIndex = -1;
-  $(".account h2").focus();
-  const resend = $("#resend");
-  let until = Date.now() + delay * 1000;
-  function tick() {
-    if (!resend.isConnected) return;
-    const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
-    resend.disabled = left > 0;
-    resend.textContent = "인증 메일 다시 보내기" + (left ? " (" + left + "초)" : "");
-    if (left) setTimeout(tick, 1000);
-  }
-  tick();
-  $("#verified").onclick = () => {
-    authForm();
-    $("#email").value = email;
-    $("#password").focus();
-  };
-  $("#correctEmail").onclick = () => {
-    authForm("signup");
-    $("#nickname").value = name;
-    $("#email").value = email;
-    $("#email").select();
-  };
-  resend.onclick = async () => {
-    if (resend.disabled) return;
-    resend.disabled = true;
-    resend.textContent = "요청 중…";
-    report("");
-    try {
-      const { error } = await client.auth.resend({
-        type: "signup", email, options: { emailRedirectTo: signupRedirect() },
-      });
-      if (error) throw error;
-      if (!resend.isConnected) return;
-      until = Date.now() + 60000;
-      report("인증 메일을 다시 요청했어요. 가장 최근 메일을 확인해 주세요.");
-    } catch (error) {
-      if (!resend.isConnected) return;
-      if (error.status === 429) {
-        until = Date.now() + (mailDelay(error) || 60) * 1000;
-        report("발송 횟수가 제한됐어요. 먼저 받은 메일을 확인하거나 잠시 후 다시 시도해 주세요.");
-      } else report("재발송 요청에 실패했어요. 이메일 주소와 연결 상태를 확인해 주세요.");
-    }
-    tick();
-  };
-}
+let handle = "",
+  requestInfo = {};
+const normalizeID = (value) => value.trim().toLowerCase();
 function authForm(mode = "login", message = "") {
   const login = mode === "login",
     signup = mode === "signup",
-    lookup = mode === "lookup",
+    recover = mode === "recover",
     reset = mode === "reset";
   const action = {
     login: "로그인",
     signup: "회원가입",
-    lookup: "아이디 찾기",
-    forgot: "재설정 메일 받기",
+    recover: "계정 복구",
     reset: "새 비밀번호 저장",
   }[mode];
-  const invited = pendingInvite();
   accountScreen(
-    { forgot: "비밀번호 찾기", login: "우리 가계부 로그인" }[mode] || action,
+    login ? "우리 가계부 로그인" : action,
     `
- ${invited && !reset ? '<p class="notice">상대방의 초대장이 도착했어요. 초대받은 이메일로 가입하거나 로그인하세요.</p>' : ""}
- ${signup ? '<p class="muted space">이메일이 아이디예요. 메일 인증 후 ' + (invited ? "상대방과 연결돼요." : "새 가계부를 만들 수 있어요.") + "</p>" : ""}
- ${lookup ? '<p class="muted space">아이디는 가입 이메일이에요. 계정 설정에서 발급한 복구 코드를 입력하세요. 코드가 없으면 로그인된 기기의 설정이나 가입 인증 메일을 확인하세요.</p>' : ""}
- ${mode === "forgot" ? '<p class="muted space">가입한 이메일로 비밀번호를 바꾸는 링크를 보내드려요.</p>' : ""}
+ ${pendingInvite() && !reset ? "<p class=notice>초대장이 도착했어요. 가입하거나 로그인한 뒤 연결을 요청하세요.</p>" : ""}
+ ${signup ? '<p class="notice">아이디는 영문 소문자, 숫자, 밑줄로 4~24자예요. 대문자는 소문자로 저장돼요.</p>' : ""}
+ ${recover ? "<p class=notice>가입할 때 저장한 일회용 복구 코드로 아이디를 확인하고 비밀번호를 바꿔요. 사용 후 새 코드를 발급받으세요.</p>" : ""}
  <form onsubmit="submitAccount(event,'${mode}')">
- ${lookup ? "<label for=code>아이디 복구 코드</label><input class=field id=code required autocapitalize=none>" : reset ? "" : "<label for=email>이메일</label><input type=email class=field id=email required autocomplete=username>"}
+ ${login || signup ? `<label for=loginId>아이디</label><input id=loginId class=field required autocapitalize=none spellcheck=false autocomplete=username>` : ""}
+ ${recover ? "<label for=code>계정 복구 코드</label><input id=code class=field required autocapitalize=none autocomplete=off>" : ""}
  ${signup ? "<label for=nickname>내 이름</label><input class=field id=nickname maxlength=20 required autocomplete=given-name>" : ""}
- ${login || signup || reset ? `<label for=password>${reset ? "새 " : ""}비밀번호</label><input type=password id=password class=field required autocomplete="${login ? "current" : "new"}-password" ${login ? "" : 'minlength=8 placeholder="8자 이상"'}>` : ""}
+ ${`<label for=password>${reset || recover ? "새 " : ""}비밀번호</label><input type=password id=password class=field required autocomplete="${login ? "current" : "new"}-password" ${login ? "" : 'minlength=8 placeholder="8자 이상"'}>`}
+ ${login ? "" : "<label for=repeatPass>비밀번호 확인</label><input type=password id=repeatPass class=field required autocomplete=new-password>"}
  <button class="primary wide">${action}</button></form>
- ${login ? `<button class="wide soft" onclick="authForm('signup')">회원가입</button><div class=authLinks><button onclick="authForm('lookup')">아이디 찾기</button><button onclick="authForm('forgot')">비밀번호 찾기</button></div>` : reset ? '<button class=wide onclick="signOut()">취소하고 로그아웃</button>' : `<button class=wide onclick="authForm()">로그인으로 돌아가기</button>`}
- ${invited ? '<button class=wide onclick="forgetInvite()">초대 닫기</button>' : ""}`,
+ ${login ? `<button class="wide soft" onclick="authForm('signup')">회원가입</button><button class=wide style="margin-top:12px" onclick="authForm('recover')">아이디 · 비밀번호 찾기</button>` : reset ? '<button class=wide onclick="signOut()">취소하고 로그아웃</button>' : '<button class=wide onclick="authForm()">로그인으로 돌아가기</button>'}
+ ${pendingInvite() ? '<button class=wide onclick="forgetInvite()">초대 닫기</button>' : ""}`,
   );
   report(message);
 }
 async function submitAccount(ev, mode) {
   ev.preventDefault();
-  const btn = ev.target.querySelector("button"),
-    email = $("#email")?.value.trim(),
-    password = $("#password")?.value;
+  const btn = ev.target.querySelector("button");
   if (btn.disabled) return;
+  const id = normalizeID($("#loginId")?.value || ""),
+    password = $("#password")?.value;
+  if ($("#repeatPass") && $("#repeatPass").value !== password)
+    return report("두 비밀번호가 달라요.");
+  const signup = mode === "signup",
+    recover = mode === "recover";
+  if (
+    (signup || mode === "login") &&
+    !/^[a-z0-9_]{4,24}$/.test(id)
+  )
+    return report("아이디는 영문, 숫자, 밑줄로 4~24자를 입력해 주세요.");
+  const name = $("#nickname")?.value.trim();
+  if (signup && !name) return report("이름을 입력해 주세요.");
   btn.disabled = true;
   report("확인하고 있어요…");
   try {
-    if (mode === "lookup") {
-      const code = $("#code").value.trim().replaceAll("-", "").toLowerCase();
-      if (!hexToken.test(code))
-        return report("복구 코드 32자리를 확인해 주세요.");
-      const { data, error } = await client.rpc("alt_email", { code });
-      if (error?.code === "PGRST202")
-        return report("서버 업데이트 전에는 기존 가입 메일을 확인해 주세요.");
-      if (error) throw error;
-      return report(
-        data ? "가입 이메일은 " + data + " 입니다." : "코드를 확인해 주세요.",
-      );
-    }
-    let response;
-    if (mode === "signup") {
-      const check = await client.rpc("alt_email", { code: "" });
-      if (!btn.isConnected) return;
-      if (check.error)
-        return report("가계부 서버 업데이트가 끝나면 가입할 수 있어요.");
-      const name = $("#nickname").value.trim();
-      if (!name) return report("내 이름을 입력해 주세요.");
-      response = await client.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { altteul_name: name },
-          emailRedirectTo: signupRedirect(),
+    if (mode === "reset") {
+      const { error } = await client.auth.updateUser({ password });
+      if (error) return report("새 비밀번호를 확인해 주세요.");
+    } else {
+      const { data, error } = await client.functions.invoke("alt-account", {
+        body: {
+          op: signup ? "register" : mode,
+          handle: id,
+          password,
+          name,
+          code: $("#code")?.value.trim().replaceAll("-", "").toLowerCase(),
         },
       });
-      if (!btn.isConnected) return;
-      if (!response.error && !response.data.session)
-        return verifyEmail(email, name);
-    } else if (mode === "forgot") {
-      response = await client.auth.resetPasswordForEmail(email, {
-        redirectTo: appURL,
-      });
-      if (!response.error)
+      if (error || !data) throw error;
+      if (data.error)
         return report(
-          "가입된 주소라면 메일이 도착해요. 스팸함도 확인해 주세요.",
+          {
+            taken: "이미 사용 중인 아이디예요. 다른 아이디를 입력해 주세요.",
+            credentials: "아이디와 비밀번호를 확인해 주세요.",
+            limit: "요청이 많아요. 10분 후 다시 시도해 주세요.",
+            registered: "가입됐어요. 로그인해 주세요.",
+            password: "비밀번호는 8자 이상, 72바이트 이내로 정해 주세요.",
+            code: "복구 코드가 잘못됐거나 이미 사용됐어요.",
+            invalid: "입력 내용을 확인해 주세요.",
+            reset:
+              "비밀번호 변경에 실패했어요. 로그인된 기기에서 복구 코드를 다시 발급해 주세요.",
+            create: "가입할 수 없어요. 비밀번호를 확인해 주세요.",
+          }[data.error] || "잠시 후 다시 시도해 주세요.",
         );
-    } else if (mode === "reset") {
-      response = await client.auth.updateUser({ password });
-    } else response = await client.auth.signInWithPassword({ email, password });
-    if (response.error) throw response.error;
+      if (recover) {
+        authForm(
+          "login",
+          "비밀번호를 변경했어요. 로그인 후 새 복구 코드를 발급해 주세요.",
+        );
+        $("#loginId").value = data.handle;
+        sessionStorage.setItem("alt-reissue", data.handle);
+        return;
+      }
+      const session = await client.auth.setSession(data);
+      if (session.error) throw session.error;
+      if (signup || sessionStorage.getItem("alt-reissue") === id) {
+        sessionStorage.removeItem("alt-reissue");
+        handle = id;
+        return showBackup();
+      }
+    }
     location.replace(appURL);
-  } catch (e) {
-    if (!btn.isConnected) return;
-    if (mode === "signup" && e.status === 429 &&
-        (e.code === "over_email_send_rate_limit" || mailDelay(e)))
-      return verifyEmail(email, $("#nickname").value.trim(), mailDelay(e) || 60, true);
-    if (mode === "login" && e.code === "email_not_confirmed")
-      return verifyEmail(email, "", 0, true);
-    report(
-      e.status === 429
-        ? "메일 요청이 많아요. 잠시 후 다시 시도해 주세요."
-        : mode === "login"
-          ? "이메일, 비밀번호와 메일 인증 여부를 확인해 주세요."
-          : mode === "signup"
-            ? "가입 설정과 이메일, 비밀번호를 확인해 주세요."
-            : "처리하지 못했어요. 링크와 연결 상태를 확인해 주세요.",
-    );
+  } catch {
+    report("연결을 확인하고 다시 시도해 주세요.");
   } finally {
     btn.disabled = false;
   }
 }
+function showBackup() {
+  accountScreen(
+    "계정 복구 코드 보관",
+    `<p class=notice>아이디 · ${esc(handle)}</p><p class=space>비밀번호를 잊었을 때 필요한 일회용 코드예요. 비밀번호 관리 앱에 따로 저장하고 다른 사람에게 보내지 마세요.</p>
+ <input aria-label="복구 코드" id=codeValue class="field space" readonly>
+ <button id=copyBackup class="wide soft" style="margin-top:14px" disabled onclick="copyField('codeValue')">코드 복사</button>
+ <button id=doneBackup class="wide primary" style="margin-top:14px" disabled onclick="location.replace(appURL)">보관했어요 · 계속하기</button>`,
+  );
+  pairAction("recovery")
+    .then((code) => {
+      $("#codeValue").value = code;
+      $("#copyBackup").disabled = $("#doneBackup").disabled = false;
+    })
+    .catch(() => {
+      report("코드를 발급하지 못했어요. 다시 시도해 주세요.");
+      $("#doneBackup").disabled = false;
+      $("#doneBackup").textContent = "다시 시도";
+      $("#doneBackup").onclick = showBackup;
+    });
+}
 function welcome(message = "") {
   accountScreen(
     "우리 가계부 시작하기",
-    `<p class="space muted">${esc(emailAddress)}</p><p class=space>먼저 가입했다면 새 가계부를 만들고 상대방을 초대하세요. 초대받았다면 받은 링크를 열어 주세요.</p>
+    `<p class="space muted">${esc(loginLabel)}</p><p class=space>먼저 가입했다면 새 가계부를 만들고 상대방을 초대하세요. 초대받았다면 받은 링크를 열어 주세요.</p>
  <button class="primary wide" style="margin-top:16px" onclick="createBook(this)">새 가계부 만들기</button>
- <form onsubmit="useLink(event)"><label for=joinUrl>받은 초대 링크</label><input type=url required class=field id=joinUrl placeholder="여기에 붙여넣기"><button class="wide soft" style="margin-top:14px;min-height:46px">초대 수락</button></form><button class=wide onclick="signOut()">로그아웃</button>`,
+ <form onsubmit="useLink(event)"><label for=joinUrl>받은 초대 링크</label><input type=url required class=field id=joinUrl placeholder="여기에 붙여넣기"><button class="wide soft" style="margin-top:14px;min-height:46px">초대 링크 확인</button></form><button class=wide onclick="signOut()">로그아웃</button>`,
   );
   report(message);
 }
@@ -304,31 +262,91 @@ async function setEnrollment(accepting) {
   }
 }
 function shareSettings() {
-  const email = `<p class="space muted" style="overflow-wrap:anywhere">${esc(emailAddress)}</p>`;
-  if (!upgraded) return email + '<p class=notice>가계부 서버 업데이트 후 초대와 개인 일정이 활성화돼요.</p>';
-  return email + `
+  const idLabel = `<p class="space muted" style="overflow-wrap:anywhere">${esc(loginLabel)}</p>`;
+  if (!upgraded)
+    return (
+      idLabel +
+      "<p class=notice>가계부 서버 업데이트 후 초대와 개인 일정이 활성화돼요.</p>"
+    );
+  return (
+    idLabel +
+    `
     <div class="space" style="display:grid;gap:12px;margin-bottom:8px">
       ${isOperator ? `<button class="wide soft" style="min-height:46px" onclick="operatorPanel()">${I("chart-no-axes-column")} 운영 현황</button>` : ""}
-      <button class="wide soft" style="min-height:46px;${paired ? 'background:#fff;border:1px solid #badac9' : ''}" onclick="invitePanel()">
-        ${paired ? '<span aria-hidden="true">✓</span> 두 사람 연결 완료' : "상대방 초대하기"}
+      <button class="wide soft" style="min-height:46px;${paired ? "background:#fff;border:1px solid #badac9" : ""}" onclick="invitePanel()">
+        ${paired ? '<span aria-hidden="true">✓</span> 두 사람 연결 완료' : requestInfo.request ? "연결 요청 승인하기" : "상대방 초대하기"}
       </button>
     </div>
-    <button class=wide onclick="recoveryCode()">아이디 복구 코드 발급</button>`;
+    <button class=wide onclick="recoveryCode()">계정 복구 코드 발급</button>`
+  );
 }
-function invitePanel() {
+function approvalButtons(info) {
+  return `<p class=notice><strong>${esc(info.partner || "회원")}</strong> 님이 연결을 요청했어요. 상대방의 아이디를 직접 확인한 후 승인하세요. 승인하면 기존 가계부와 공유 일정이 공개돼요.</p>
+ <button class="primary wide" onclick="decidePair('approve','${info.request}')">연결 승인</button>
+ <button class="wide" onclick="decidePair('cancel')">거절하고 링크 취소</button>`;
+}
+async function decidePair(op, val) {
+  try {
+    await pairAction(op, val);
+    location.reload();
+  } catch {
+    alert("요청이 만료됐거나 이미 처리됐어요. 다시 확인해 주세요.");
+    location.reload();
+  }
+}
+function waiting() {
+  accountScreen(
+    "연결 승인 대기 중",
+    `<p class=notice>내 아이디 · ${esc(loginLabel)}</p><p class=space>상대방이 설정에서 내 아이디를 확인하고 승인하면 두 사람이 연결돼요.</p>
+ <button class="primary wide" style="margin-top:18px" onclick="location.reload()">승인 확인</button>
+ <button class=wide onclick="decidePair('withdraw')">요청 취소</button><button class=wide onclick="signOut()">로그아웃</button>`,
+  );
+}
+async function requestPair(btn) {
+  btn.disabled = true;
+  try {
+    await pairAction("request", pendingInvite());
+    localStorage.removeItem(inviteKey);
+    waiting();
+  } catch {
+    btn.disabled = false;
+    report(
+      "링크가 만료되었거나 사용됐어요. 상대방에게 새 링크를 요청해 주세요.",
+    );
+  }
+}
+function acceptScreen() {
+  accountScreen(
+    "우리 가계부 초대",
+    `<p class=notice>내 아이디 · ${esc(loginLabel)}</p>
+ <p class=space>수락하면 상대방에게 내 아이디가 표시돼요. 상대방이 승인한 후 가계부와 공유 일정을 함께 볼 수 있어요.</p>
+ <button class="primary wide" style="margin-top:18px" onclick="requestPair(this)">초대 수락</button>
+ <button class=wide onclick="forgetInvite()">초대 닫기</button><button class=wide onclick="signOut()">로그아웃</button>`,
+  );
+}
+async function invitePanel() {
+  if (!paired) {
+    try {
+      requestInfo = await pairAction("status");
+    } catch {
+      return msg("연결 상태를 확인해 주세요");
+    }
+  }
   popup(
     title("상대방 초대") +
       (paired
-        ? "<p class=space>두 사람이 연결되어 있어요. 가계부와 공유 일정은 함께 보고, 개인 일정은 본인만 볼 수 있어요.</p>"
-        : `
- <form onsubmit="makeLink(event)"><p class="muted space">이 이메일로 인증한 한 명만 48시간 안에 참여할 수 있어요. 새 링크를 만들면 이전 링크는 만료돼요.</p>
- <label for=partnerEmail>상대방 이메일</label><input class=field type=email id=partnerEmail required autocomplete=off>
- <button class="primary wide">초대 링크 만들기</button></form><div id=linkResult></div><button class=wide onclick="cancelLink()">기존 링크 취소</button>`),
+        ? "<p class=space>두 사람이 연결되어 있어요. 개인 일정은 본인만 볼 수 있어요.</p>"
+        : requestInfo.request
+          ? approvalButtons(requestInfo)
+          : `
+ <form onsubmit="makeLink(event)"><p class="muted space">링크는 24시간 동안 한 번만 쓸 수 있어요. 상대방이 수락한 뒤 여기서 연결을 승인하세요. 새 링크를 만들면 이전 링크는 만료돼요.</p>
+ <button class="primary wide" style="margin-top:18px">초대 링크 만들기</button></form><div id=linkResult></div>
+ <button class="wide soft" style="margin-top:14px" onclick="invitePanel()">연결 요청 확인</button><button class=wide onclick="cancelLink()">기존 링크 취소</button>`),
   );
 }
 async function cancelLink() {
   try {
-    await rpc("cancel");
+    await pairAction("cancel");
     modal.close();
     msg("링크를 취소했어요");
   } catch {
@@ -337,22 +355,21 @@ async function cancelLink() {
 }
 async function makeLink(ev) {
   ev.preventDefault();
-  const btn = ev.target.querySelector("button"),
-    email = $("#partnerEmail").value.trim();
+  const btn = ev.target.querySelector("button");
   btn.disabled = true;
   try {
-    const token = await rpc("invite", { email });
+    const token = await pairAction("issue");
     if (!$("#linkResult")) return;
     $("#linkResult").innerHTML =
-      '<label for=shareLink>한 번만 사용할 수 있어요</label><input id=shareLink class=field readonly><button class="wide soft" onclick="copyField(\'shareLink\')">링크 복사</button>';
+      '<label for=shareLink>한 번만 사용할 수 있어요</label><input id=shareLink class=field readonly><button class="wide soft" style="margin-top:14px" onclick="copyField(\'shareLink\')">링크 복사</button>';
     $("#shareLink").value = appURL + "#join=" + token;
     if (navigator.share)
       $("#linkResult").insertAdjacentHTML(
         "beforeend",
-        '<button class="wide primary" onclick="sendLink()">공유하기</button>',
+        '<button class="wide primary" style="margin-top:14px" onclick="sendLink()">공유하기</button>',
       );
   } catch {
-    msg("상대방 이메일과 연결 상태를 확인해 주세요");
+    msg("연결 상태를 확인해 주세요");
   } finally {
     btn.disabled = false;
   }
@@ -377,16 +394,36 @@ async function copyField(id) {
   }
 }
 async function recoveryCode() {
-  if (!confirm("새 코드를 발급하면 이전 코드는 만료돼요. 발급할까요?")) return;
+  if (!handle) {
+    const id = normalizeID(
+      prompt(
+        "계정 복구를 위해 로그인 아이디를 먼저 정해 주세요. 영문, 숫자, 밑줄 4~24자",
+      ) || "",
+    );
+    if (!id) return;
+    try {
+      await pairAction("claim", id);
+      handle = id;
+      loginLabel = id;
+    } catch {
+      return alert("이미 사용 중이거나 잘못된 아이디예요.");
+    }
+  }
+  if (
+    !confirm(
+      "새 복구 코드를 발급하면 이전 계정 복구 코드는 만료돼요. 계속할까요?",
+    )
+  )
+    return;
   try {
-    const code = await rpc("code");
+    const code = await pairAction("recovery");
     popup(
-      title("아이디 복구 코드") +
-        `<p class=space>코드를 가진 사람은 내 가입 이메일을 확인할 수 있어요. 암호 앱 등 안전한 곳에 따로 보관하세요.</p><input id=codeValue class="field space" readonly><button class="primary wide" onclick="copyField('codeValue')">코드 복사</button>`,
+      title("계정 복구 코드") +
+        `<p class=notice>아이디 · ${esc(handle)}</p><p class=space>이 코드로 비밀번호를 바꿀 수 있어요. 안전한 곳에 저장하고 다른 사람에게 보내지 마세요.</p><input id=codeValue class="field space" readonly><button class="primary wide" style="margin-top:14px" onclick="copyField('codeValue')">코드 복사</button>`,
     );
     $("#codeValue").value = code;
   } catch {
-    msg("발급할 수 없어요. 연결 상태를 확인해 주세요");
+    alert("발급할 수 없어요. 연결 상태를 확인해 주세요.");
   }
 }
 // Normal reads cover a month and previous fixed costs. Annual view requests one year.
@@ -533,13 +570,20 @@ async function startCloud() {
   } = await client.auth.getSession();
   history.replaceState(null, "", "/");
   if (authError)
-    return authForm("login", "링크가 만료됐어요. 새 메일을 요청해 주세요.");
-  const signupReturn = hash.get("type") === "signup" && hash.has("access_token");
-  if (signupReturn && (!session?.user?.email_confirmed_at ||
-      session.access_token !== hash.get("access_token")))
-    return authForm("login", "인증 결과를 확인할 수 없어요. 가입한 이메일로 로그인해 주세요.");
+    return authForm("login", "링크가 만료됐어요. 아이디로 로그인해 주세요.");
+  const signupReturn =
+    hash.get("type") === "signup" && hash.has("access_token");
+  if (
+    signupReturn &&
+    (!session?.user?.email_confirmed_at ||
+      session.access_token !== hash.get("access_token"))
+  )
+    return authForm(
+      "login",
+      "인증 결과를 확인할 수 없어요. 아이디로 로그인해 주세요.",
+    );
   if (!session) return authForm();
-  emailAddress = session.user.email;
+  loginLabel = "";
   client.auth.onAuthStateChange((event, next) => {
     if (
       event === "SIGNED_OUT" ||
@@ -549,12 +593,15 @@ async function startCloud() {
   });
   if (recovery) return authForm("reset");
   if (signupReturn) {
-    accountScreen("이메일 인증이 완료됐어요", `
+    accountScreen(
+      "이메일 인증이 완료됐어요",
+      `
       <p class="notice">이 브라우저에서는 이미 로그인됐어요.</p>
-      <p class="space" style="line-height:1.65">홈 화면에 설치한 알뜰살뜰 앱으로 돌아가 가입한 이메일과 비밀번호로 로그인해 주세요.</p>
+      <p class="space" style="line-height:1.65">홈 화면에 설치한 알뜰살뜰 앱으로 돌아가 아이디와 비밀번호로 로그인해 주세요.</p>
       ${pendingInvite() ? '<p class="space muted">초대로 가입했다면 앱에서 받은 초대 링크를 열거나 아래 버튼으로 연결을 계속하세요.</p>' : ""}
       <button class="primary wide" style="margin-top:22px" onclick="location.replace(appURL)">여기서 계속하기</button>
-      <button class="wide" style="margin-top:12px" onclick="signOut()">이 브라우저에서 로그아웃</button>`);
+      <button class="wide" style="margin-top:12px" onclick="signOut()">이 브라우저에서 로그아웃</button>`,
+    );
     return;
   }
   let state;
@@ -567,21 +614,14 @@ async function startCloud() {
   }
   if (upgraded) {
     paired = state.paired;
+    requestInfo = await pairAction("status");
+    handle = requestInfo.handle || "";
+    loginLabel = handle || "아이디 설정 필요";
+    if (!state.joined && requestInfo.pending) return waiting();
     if (pendingInvite()) {
-      if (!state.joined) {
-        try {
-          await rpc("join", { token: pendingInvite() });
-          state.joined = true;
-          paired = true;
-        } catch {
-          accountScreen(
-            "초대를 확인해 주세요",
-            `<p class=space>${esc(emailAddress)}</p><p class=space>초대받은 이메일로 인증했는지, 링크가 만료되거나 이미 사용됐는지 확인해 주세요.</p><button class="primary wide" onclick="signOut()">다른 계정으로 로그인</button><button class=wide onclick="forgetInvite()">초대 닫기</button>`,
-          );
-          return;
-        }
-      } else msg("이미 가계부가 있어요. 기존 가계부를 유지합니다.");
+      if (!state.joined) return acceptScreen();
       localStorage.removeItem(inviteKey);
+      msg("이미 가계부가 있어요. 기존 가계부를 유지합니다.");
     }
     if (!state.joined) return welcome();
   }
@@ -593,6 +633,26 @@ async function startCloud() {
       `<p class=space>${upgraded ? "서버 연결을 확인해 주세요." : "기존 두 계정만 사용 가능한 상태예요. 신규 가입자는 서버 업데이트 후 참여할 수 있어요."}</p><button class="wide soft" onclick="location.reload()">다시 시도</button><button class=wide onclick="signOut()">로그아웃</button>`,
     );
     return;
+  }
+  if (!paired && upgraded) {
+    if (requestInfo.request)
+      popup(title("연결 요청") + approvalButtons(requestInfo));
+    const checkPair = async () => {
+      if (document.hidden || paired || modal.open) return;
+      try {
+        const info = await pairAction("status");
+        if (
+          info.request &&
+          info.request !== requestInfo.request &&
+          !modal.open
+        ) {
+          requestInfo = info;
+          popup(title("연결 요청") + approvalButtons(info));
+        }
+      } catch {}
+    };
+    document.addEventListener("visibilitychange", checkPair);
+    setInterval(checkPair, 60000);
   }
   headerControl().style.display = "";
   headerControl().hidden = false;
