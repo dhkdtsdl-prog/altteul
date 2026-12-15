@@ -44,7 +44,10 @@ Deno.serve(async (req) => {
     if (
       !target ||
       target.self !== false ||
-      confirmation !== (target.handle || uid) ||
+      typeof confirmation !== "string" ||
+      !confirmation.trim() ||
+      (confirmation.trim() !== (target.handle || uid) &&
+        confirmation.trim() !== target.name?.trim()) ||
       status !== target.status ||
       partnerId !== target.partnerId
     )
