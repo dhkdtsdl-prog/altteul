@@ -322,7 +322,9 @@ async function memberPanel(query = "", filter = "all") {
 }
 function confirmRemoval(m, q, filter) {
   if (!isOperator || m.self) return;
-  const id = m.handle || m.uid;
+  const name = m.name?.trim() || "";
+  const expected = name || m.handle || m.uid;
+  const matches = value => value.trim() === expected || (!!m.handle && value.trim() === m.handle);
   const effect =
     m.status === "pair"
       ? "이 회원의 개인 일정은 삭제돼요. 상대방의 계정과 공유 가계부, 공유 일정은 유지돼요."
@@ -332,9 +334,10 @@ function confirmRemoval(m, q, filter) {
   popup(
     title("회원 탈퇴 처리") +
       `
- <div class=notice style="overflow-wrap:anywhere"><strong>${esc(m.name || "닉네임 없음")} · ${esc(id)}</strong><br><small>UID · ${esc(m.uid)}</small></div>
+ <div class=notice style="overflow-wrap:anywhere">삭제할 회원 · <strong>${esc(expected)}</strong>${name && m.handle && name !== m.handle ? `<br><small>아이디 · ${esc(m.handle)}</small>` : ""}</div>
  <p class=space>${effect}</p><p class=space style="color:#ae3439">계정을 영구 삭제하면 되돌릴 수 없어요.</p>
- <label for=removeCheck>확인을 위해 ${m.handle ? "아이디" : "UID"}를 입력해 주세요.</label><input class=field id=removeCheck autocomplete=off autocapitalize=none spellcheck=false>
+ <label for=removeCheck style="font-size:15px;color:#24392f;overflow-wrap:anywhere">아래 칸에 <strong style="color:#14765a">${esc(expected)}</strong>만 입력해 주세요.</label>
+ <input class=field id=removeCheck autocomplete=off autocorrect=off autocapitalize=none spellcheck=false>
  <p id=removeResult role=status class=space></p>
  <button id=removeNow class="primary wide" disabled style="background:#b73739;opacity:.45">영구 삭제</button>
  <button class="wide space" id=removeCancel>목록으로 돌아가기</button>`,
@@ -344,12 +347,14 @@ function confirmRemoval(m, q, filter) {
     back = $("#removeCancel"),
     status = $("#removeResult");
   back.onclick = () => memberPanel(q, filter);
+  check.placeholder = expected;
   check.oninput = () => {
-    btn.disabled = check.value !== id;
+    btn.disabled = !matches(check.value);
+    status.textContent = btn.disabled && check.value.trim() ? "위에 표시된 값과 일치하지 않아요." : "";
     btn.style.opacity = btn.disabled ? ".45" : "1";
   };
   btn.onclick = async () => {
-    if (check.value !== id || btn.disabled) return;
+    if (!matches(check.value) || btn.disabled) return;
     btn.disabled = check.disabled = back.disabled = true;
     status.textContent = "처리 중이에요…";
     try {
@@ -358,7 +363,7 @@ function confirmRemoval(m, q, filter) {
         {
           body: {
             uid: m.uid,
-            confirmation: check.value,
+            confirmation: check.value.trim(),
             status: m.status,
             partnerId: m.partnerId,
           },
