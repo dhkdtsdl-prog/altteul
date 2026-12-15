@@ -6,7 +6,7 @@ const uid='00000000-1111-2222-3333-000000000001'
 const actor='00000000-1111-2222-3333-000000000002'
 globalThis.fetch=async(url,opts)=>{
  if(url.endsWith('/auth/v1/user'))return Response.json({id:actor})
- if(url.endsWith('/rpc/alt_members'))return allowed?Response.json([{uid,handle:'demo',status:'none',partnerId:null,self:false}]):new Response(null,{status:403})
+ if(url.endsWith('/rpc/alt_members'))return allowed?Response.json([{uid,handle:'demo',name:'test',status:'none',partnerId:null,self:false}]):new Response(null,{status:403})
  assert.equal(url,'https://example.invalid/auth/v1/admin/users/'+uid)
  assert.equal(opts.method,'DELETE')
  calls++
@@ -25,5 +25,9 @@ assert.equal(await attempt({confirmation:'oops'}),'changed')
 assert.equal(await attempt({status:'pair'}),'changed')
 assert.equal(calls,0)
 assert.equal(await attempt({}),'removed')
-assert.equal(calls,1)
+assert.equal(await attempt({confirmation:'  test  '}),'removed')
+assert.equal(await attempt({confirmation:''}),'changed')
+assert.equal(await attempt({confirmation:uid}),'changed')
+assert.equal(await attempt({uid:actor,confirmation:'test'}),'denied')
+assert.equal(calls,2)
 console.log('simulated removal flow OK')
