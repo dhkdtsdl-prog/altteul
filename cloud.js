@@ -35,7 +35,9 @@ const pendingInvite = () => localStorage.getItem(inviteKey) || "";
 const appURL = location.origin + "/";
 const headerControl = () => $("header > div > button");
 async function rpc(op, p = {}) {
-  const { data, error } = await client.rpc("alt_api", { op, p });
+  const { data, error } = op==="read" && typeof plannerReady!=="undefined" && plannerReady
+    ? await client.rpc("alt_plan_read",{p})
+    : await client.rpc("alt_api", { op, p });
   if (error) throw error;
   return data;
 }
@@ -641,7 +643,7 @@ async function cloudApi(write) {
       rename ||
       !patch.changes.length ||
       patch.changes.some(
-        (c) => !c.value || (db[c.kind] || []).some((x) => x.id === c.id),
+        (c) => !c.value || c.value.flow==="out" || c.value.flow==="move" || (db[c.kind] || []).some((x) => x.id === c.id),
       )
     )
       throw Error("409");
