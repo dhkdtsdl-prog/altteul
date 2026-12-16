@@ -939,6 +939,20 @@
     #icons button{font-size:19px}
     #entryExtras:not(:empty){margin-bottom:16px}
     .planTile .line,.planCheck span,.planLine span{overflow-wrap:anywhere;min-width:0}
+    #paymentPicker{margin:16px 0}
+    #paymentPicker .chips button{padding:7px 11px;max-width:100%;height:auto;white-space:normal}
+    .payCards{margin-top:10px;border-left:3px solid #96d4ba;padding-left:10px}
+    .payCards .planCheck{font-size:14px;min-height:34px}
+    .payEdit,.payGroup{padding:9px 0;border-bottom:1px solid #e5eee9}
+    .payEdit .grow,.payGroup .grow{overflow-wrap:anywhere;min-width:0}
+    .payGroup summary{display:block;cursor:pointer;padding:6px 0;list-style:none}
+    .payGroup summary::-webkit-details-marker{display:none}
+    .payGroup small{margin-top:5px}
+    .payGroup .grow small{margin-left:5px}
+    #payStats .line{flex-wrap:wrap}
+    #payStats .planTile{margin-top:16px}
+    .payShortcut{flex-wrap:wrap;gap:4px;min-height:46px;height:auto;padding:10px;font-size:14px}
+    .payShortcut span{display:flex;align-items:center}
     #goalDate{width:100%;min-width:0;max-width:100%}
 </style>
   <header>
@@ -1331,7 +1345,7 @@ SOFTWARE.
         a
           .map(
             (r) =>
-              `<button class=item onclick="entry('${r.id}')"><span class=badge style="background:${["#fff1e3", "#eef0fc", "#e0f5ec", "#e0f5ec", "#fdf1cd"][r.t]};color:${["#ba7341", "#7471ad", "#157755", "#157755", "#987224"][r.t]}">${I({ 외식비: "utensils", 식음료: "coffee", 반려동물: "paw-print", 교통비: "car", 여가비: "heart", 경조사비: "gift" }[r.cat] || ["shopping-bag", "receipt-text", "wallet", "coins", "piggy-bank"][r.t])}</span><span class=grow>${esc(r.cat)} ${esc(personLabel(r.person))}<small>${+r.date.slice(5, 7)}월 ${+r.date.slice(8)}일 · ${r.flow==="out"?"저축 인출":r.flow==="move"?"이체 → "+esc(r.to):names[r.t]}${r.note ? " · " + esc(r.note) : ""}</small></span><b class="${r.t === 4 ? "gold" : r.t >= 2 ? "income" : "expense"}">${r.t >= 2 && r.t !== 4 ? "+" : r.t === 4 ? r.flow==="out"?"−":"" : "-"}${page === 4 ? full(r.amount) : money(r.amount)}</b><span class=tiny aria-label="기록 수정">${I("pencil").replace("<svg",'<svg class="edit-row"')}</span></button>`,
+              `<button class=item onclick="entry('${r.id}')"><span class=badge style="background:${["#fff1e3", "#eef0fc", "#e0f5ec", "#e0f5ec", "#fdf1cd"][r.t]};color:${["#ba7341", "#7471ad", "#157755", "#157755", "#987224"][r.t]}">${I({ 외식비: "utensils", 식음료: "coffee", 반려동물: "paw-print", 교통비: "car", 여가비: "heart", 경조사비: "gift" }[r.cat] || ["shopping-bag", "receipt-text", "wallet", "coins", "piggy-bank"][r.t])}</span><span class=grow>${esc(r.cat)} ${esc(personLabel(r.person))}<small>${+r.date.slice(5, 7)}월 ${+r.date.slice(8)}일 · ${r.flow==="out"?"저축 인출":r.flow==="move"?"이체 → "+esc(r.to):names[r.t]}${r.t<2&&r.payment?" · "+esc(payName(r))+(r.noCredit?" (실적 제외)":""):""}${r.note ? " · " + esc(r.note) : ""}</small></span><b class="${r.t === 4 ? "gold" : r.t >= 2 ? "income" : "expense"}">${r.t >= 2 && r.t !== 4 ? "+" : r.t === 4 ? r.flow==="out"?"−":"" : "-"}${page === 4 ? full(r.amount) : money(r.amount)}</b><span class=tiny aria-label="기록 수정">${I("pencil").replace("<svg",'<svg class="edit-row"')}</span></button>`,
           )
           .join("") ||
         `<div class=empty>${I("receipt-text")}아직 기록이 없어요</div>`
@@ -1368,7 +1382,7 @@ SOFTWARE.
       let y = month.slice(0, 4),
         a = rows(y),
         t = totals(a);
-      return `<div class=grid><div class=stack><section class=hero><h3>연간 남은 금액</h3><div class=amount>${money(t.left)}</div>${metrics(t)}</section><section><h2>월별 총괄표</h2>${Array.from(
+      return `<div class=grid><div class=stack><section class=hero><h3>연간 남은 금액</h3><div class=amount>${money(t.left)}</div>${metrics(t)}</section><section>${statsButton(true)}<h2 class=space>월별 총괄표</h2>${Array.from(
         { length: 12 },
         (_, j) => {
           let m = y + "-" + pad(j + 1),
@@ -1429,6 +1443,207 @@ SOFTWARE.
     }
     window.addEventListener("resize", fitCalendar);
     document.fonts.ready.then(fitCalendar);
+// Stable identifiers keep earlier months and archived methods searchable.
+const initialPayments = [
+  "삼성AI",
+  "농협카드",
+  "쿠팡와우카드",
+  "현금",
+  "계좌이체",
+  "기타",
+].map((name, i) => ({ id: "pay" + i, card: i < 3, name }));
+const methods = () => db.payments || initialPayments;
+const methodBy = (id) => methods().find((m) => m.id === id);
+const payName = (r) => (r.t < 2 ? methodBy(r.payment)?.name || "미지정" : "");
+const normName = (s) => s.normalize("NFC").replace(/\s/g, "").toLowerCase();
+function validPayments(d) {
+  const catalog = d.payments ?? initialPayments;
+  if (!Array.isArray(catalog)) return false;
+  const ids = new Set(),
+    labels = new Set(["카드", "미지정"]);
+  for (const m of catalog) {
+    if (
+      !m ||
+      typeof m.id !== "string" ||
+      !/^(pay[0-5]|[0-9a-f]{32})$/.test(m.id) ||
+      ids.has(m.id) ||
+      typeof m.name !== "string" ||
+      !m.name.trim() ||
+      m.name.length > 24 ||
+      labels.has(normName(m.name)) ||
+      typeof m.card !== "boolean" ||
+      (m.hidden !== undefined && typeof m.hidden !== "boolean") ||
+      (m.target !== undefined &&
+        (!Number.isSafeInteger(m.target) ||
+          m.target < 0 ||
+          m.target > 999999999999))
+    )
+      return false;
+    ids.add(m.id);
+    labels.add(normName(m.name));
+  }
+  return d.rows.every(
+    (r) =>
+      (r.payment === undefined || (r.t < 2 && ids.has(r.payment))) &&
+      (r.noCredit === undefined || typeof r.noCredit === "boolean"),
+  );
+}
+let currentPay = "",
+  omitCredit = false;
+function choosePay(id) {
+  currentPay = id;
+  omitCredit = false;
+  paymentPicker();
+}
+function paymentPicker() {
+  const box = $("#paymentPicker");
+  if (!box) return;
+  box.hidden = mode > 1;
+  if (box.hidden) {
+    box.innerHTML = "";
+    return;
+  }
+  const card = currentPay === "card" || methodBy(currentPay)?.card;
+  const opts = methods().filter((m) => !m.hidden || m.id === currentPay);
+  const chip = (m, on = currentPay === m.id) =>
+    `<button type=button aria-pressed="${!!on}" class="${on ? "on" : ""}" onclick="choosePay('${on ? "" : m.id}')">${esc(m.name)}${m.hidden ? " · 숨김" : ""}</button>`;
+  box.innerHTML = `<div class=line><h3>결제수단</h3><button type=button class=tiny onclick="togglePayments()">${I("pencil")} 관리</button></div>
+ <div class=chips>${chip({ id: "card", name: "카드" }, !!card)}${opts
+   .filter((x) => !x.card)
+   .map((x) => chip(x))
+   .join("")}</div>
+ ${
+   card
+     ? `<div class="payCards"><div class=chips>${opts
+         .filter((m) => m.card)
+         .map((m) => chip(m))
+         .join(
+           "",
+         )}<button type=button class=green onclick="modifyPayment('new','card')">＋ 카드 추가</button></div>
+ ${currentPay === "card" ? "<small>사용한 카드를 선택해 주세요.</small>" : `<label class=planCheck><input type=checkbox ${omitCredit ? "checked" : ""} onchange="omitCredit=this.checked">카드 실적에서 제외</label>`}</div>`
+     : ""
+ }
+ <div id=payManage hidden></div>`;
+}
+function togglePayments() {
+  const el = $(modal.open && $("#payStats") ? "#statsManage" : "#paymentPicker #payManage");
+  el.hidden = !el.hidden;
+  if (!el.hidden) {
+    el.innerHTML = payTools();
+    el.scrollIntoView({ block: "nearest" });
+  }
+}
+function payTools() {
+  return (
+    `<p class="muted space">두 사람이 함께 쓰는 목록이에요. 카드번호 대신 별칭만 적어 주세요. 이름을 바꾸면 이전 내역에도 적용돼요.</p>` +
+    [true, false]
+      .map(
+        (card) =>
+          `<div class="line space"><h3>${card ? "카드" : "카드 외 결제수단"}</h3><button type=button class=soft onclick="modifyPayment('new','${card ? "card" : "other"}')">＋ 추가</button></div>` +
+          methods()
+            .filter((m) => m.card === card)
+            .map(
+              (
+                m,
+              ) => `<div class="payEdit"><div class=line><span class=grow>${esc(m.name)}${m.hidden ? " (숨김)" : ""}</span><button class=tiny type=button onclick="modifyPayment('name','${m.id}')">이름 수정</button><button class=tiny type=button onclick="modifyPayment('hide','${m.id}')">${m.hidden ? "복원" : "숨기기"}</button></div>
+ ${card && !m.hidden ? `<button type=button class="tiny green" onclick="modifyPayment('target','${m.id}')">월 실적 목표 · ${m.target ? money(m.target) : "설정하기"} ${I("pencil")}</button>` : ""}</div>`,
+            )
+            .join(""),
+      )
+      .join("") +
+    '<p class="muted space">숨긴 항목도 이전 사용액은 그대로 남아요. 월 목표는 모든 달에 같은 금액이 적용돼요.</p>'
+  );
+}
+function modifyPayment(action, id) {
+  const catalog = structuredClone(methods());
+  const add = action === "new";
+  const m = add
+    ? { id: uid(), card: id === "card" }
+    : catalog.find((x) => x.id === id);
+  if (!m) return;
+  if (action === "target") {
+    const raw = prompt(
+      "월 실적 목표 (원) · 0 입력 시 해제",
+      String(m.target || ""),
+    )?.replace(/[,\s]/g, "");
+    if (raw === undefined) return;
+    if (!/^\d{1,12}$/.test(raw)) return msg("12자리 이내의 숫자로 입력하세요");
+    m.target = Number(raw);
+  } else if (action === "hide") {
+    m.hidden = !m.hidden;
+  } else {
+    const name = prompt(
+      m.card ? "카드 별칭 (카드번호 입력 금지)" : "결제수단 이름",
+      m.name || "",
+    )?.trim();
+    if (name === undefined) return;
+    if (
+      !name ||
+      name.length > 24 ||
+      ["카드", "미지정"].includes(normName(name)) ||
+      catalog.some((x) => x !== m && normName(x.name) === normName(name))
+    )
+      return msg("숨긴 항목과 중복 없이 1~24자로 입력하세요");
+    m.name = name;
+    if (add) catalog.push(m);
+  }
+  const managing = $("#payManage") && !$("#payManage").hidden;
+  commit({ ...db, payments: catalog }, "결제수단을 저장했어요", () => {
+    if (modal.open && $("#payStats")) {payReport();togglePayments()} else if ($("#paymentPicker")) {
+      if (add) {
+        currentPay = m.id;
+        omitCredit = false;
+      }
+      paymentPicker();
+      if (managing && !add) togglePayments();
+    } else if ($("#paySetup")) $("#paySetup").innerHTML = payTools();
+    
+  });
+}
+function paySummary(year = false) {
+  const period = year ? month.slice(0, 4) : month;
+  const costs = rows(period).filter((r) => r.t < 2);
+  const cards = costs.filter((r) => methodBy(r.payment)?.card);
+  const groups = methods()
+    .map((m) => ({ ...m, items: costs.filter((r) => r.payment === m.id) }))
+    .filter((m) => !m.hidden || m.items.length);
+  const missing = costs.filter((r) => !r.payment);
+  if (missing.length)
+    groups.push({ name: "미지정", card: false, items: missing });
+  return { period, costs, cards, groups };
+}
+function statsButton(year = false) {
+  return `<button class="soft wide space line payShortcut" onclick="payReport()"><span>${year ? "연간" : "월간"} 결제수단별 지출</span><span>카드 ${money(sum(paySummary(year).cards))} ${I("chevron-right")}</span></button>`;
+}
+function payReport() {
+  const year = page === 2;
+  const { period, costs, cards, groups } = paySummary(year);
+  function group(m) {
+    const spent = sum(m.items),
+      counted = sum(m.items.filter((r) => !r.noCredit)),
+      gap = m.target - counted;
+    const target = !year && m.card && m.target;
+    return `<details class=payGroup><summary><span class=line><span class=grow>${esc(m.name)}${m.hidden ? " · 숨김" : ""} <small>${m.items.length}건</small></span><b>${money(spent)}</b>${I("chevron-down")}</span>
+ ${m.card && (target || spent !== counted) ? `<small>예상 실적 ${money(counted)}${target ? " / " + money(m.target) : ""}</small>` : ""}
+ ${target ? `<div class=planTrack><i style="width:${Math.min(100, (counted / m.target) * 100)}%"></i></div><small class=green>${gap > 0 ? "목표까지 " + money(gap) : "예상 실적 목표 달성"}</small>` : ""}</summary>
+ ${m.items.length ? list(m.items) : "<small>기록이 없어요.</small>"}</details>`;
+  }
+  popup(
+    title("결제수단별 지출") +
+      `<div id=payStats><div class="planTile space"><small>${period} · 지출 합계</small><div class=planStat>${money(sum(costs))}</div><div class=line>카드 합계<b>${money(sum(cards))}</b></div></div>
+ <p class="muted space">기록한 날짜 기준이에요. 예상 실적은 직접 제외한 건만 뺀 금액으로 카드사 인정액과 다를 수 있어요.</p>
+ <div class="line space"><h3>카드별 사용액</h3><button class="tiny green" onclick="togglePayments()">결제수단 관리 · 월 목표</button></div><div id=statsManage hidden></div>${groups
+   .filter((m) => m.card)
+   .map(group)
+   .join("")}
+ <h3 class=space>그 외 결제수단</h3>${groups
+   .filter((m) => !m.card)
+   .map(group)
+   .join("")}
+ </div>`,
+  );
+}
+
 const plannerReady = true;
 const goalIcons = ["🏡", "✈️", "🚗", "💍", "👶", "💰", "🎓", "🌱", "🎁", "🐾"];
 const plans = () => db.goals || [];
@@ -2122,7 +2337,7 @@ function plannerValid(d) {
 ${assets()}${goalHome()}<section><div class=line><h2>최근 내역</h2><button class=tiny onclick="go(1)">전체 보기 ${I("chevron-right")}</button></div>${list(a.slice(0, 5))}${a.length ? "" : `<button class="soft wide" onclick="entry()">${I("plus")} 첫 내역 기록하기</button>`}</section>
 <section><div class=line><h2>월별 저축 증감</h2><button class=tiny onclick="entry('',4)">${I("plus")} 저축 추가</button></div>${db.cats[4].map((c, j) => `<button class=item onclick="entry('',4,${j})"><span class=badge>${I(["piggy-bank", "landmark", "coins"][j % 3])}</span><span class=grow>${esc(c)}</span>${money(savedIn(a,c))}</button>`).join("")}</section></div><div class="stack desktop"><section id=quick></section><button class=soft onclick="copyFixed()">${I("copy")} 지난달 고정비 불러오기</button></div></div>`
           : page === 1
-            ? `<div class=grid><section><div class=line><h2>거래 내역</h2><button class=soft onclick="entry()">+ 기록</button></div><input class="field space" id=query placeholder="항목, 메모, 이름 검색" oninput="search()"><div class="chips space">${["전체", ...names, "수입", "지출"].map((n, i) => `<button class="${filter === i - 1 ? "on" : ""}" onclick="filter=${i - 1};render()">${n}</button>`).join("")}</div><div id=results></div><button class="soft wide space" onclick="copyFixed()">지난달 고정비 불러오기</button></section>${breakdown(a)}</div>`
+            ? `<div class=grid><section><div class=line><h2>거래 내역</h2><button class=soft onclick="entry()">+ 기록</button></div>${statsButton()}<input class="field space" id=query placeholder="항목, 메모, 이름, 결제수단 검색" oninput="search()"><div class="chips space">${["전체", ...names, "수입", "지출"].map((n, i) => `<button class="${filter === i - 1 ? "on" : ""}" onclick="filter=${i - 1};render()">${n}</button>`).join("")}</div><div id=results></div><button class="soft wide space" onclick="copyFixed()">지난달 고정비 불러오기</button></section>${breakdown(a)}</div>`
             : page === 2
               ? annual()
               : page === 4
@@ -2142,7 +2357,7 @@ ${assets()}${goalHome()}<section><div class=line><h2>최근 내역</h2><button c
               filter === r.t ||
               (filter === 5 && [2, 3].includes(r.t)) ||
               (filter === 6 && r.t < 2)) &&
-            [r.cat,r.to, r.note, personLabel(r.person)].join(" ").includes(q),
+            [r.cat,r.to, r.note, personLabel(r.person),payName(r)].join(" ").toLowerCase().includes(q.toLowerCase()),
         );
       $("#results").innerHTML =
         `<p class="muted space">${a.length}건 · ${filter === -1 ? "남은 금액 " + money(totals(a).left) : "합계 " + money(sum(a))}</p>` +
@@ -2153,7 +2368,7 @@ ${assets()}${goalHome()}<section><div class=line><h2>최근 내역</h2><button c
       mode = 0;
       person = ownSlot;
       more = false;
-      editing = "";flow="in";destination=linkedEvent=goalEntry="";
+      currentPay="";omitCredit=false;editing = "";flow="in";destination=linkedEvent=goalEntry="";
       cat = "";
       formView($("#quick"));
     }
@@ -2161,7 +2376,7 @@ ${assets()}${goalHome()}<section><div class=line><h2>최근 내역</h2><button c
       if(modern()&&refreshing)return;
       if ($("#quick")) $("#quick").innerHTML = "";
       let r = db.rows.find((x) => x.id === id);
-      flow=r?.flow||"in"; destination=r?.to||"";goalEntry=goalId;
+      currentPay=r?.payment||"";omitCredit=!!r?.noCredit;flow=r?.flow||"in"; destination=r?.to||"";goalEntry=goalId;
       linkedEvent=eventId||(id?expenseEvent(id)?.id:"")||"";
       editing = id;
       mode = r?.t ?? t;
@@ -2177,7 +2392,7 @@ ${assets()}${goalHome()}<section><div class=line><h2>최근 내역</h2><button c
         (el.id === "editor"
           ? title(editing ? "기록 수정" : "새 기록")
           : `<div class=line><h2>빠른 기록</h2><span class=green>${I("pen-line")}</span></div>`) +
-        `<form onsubmit="save(event)"><div class=tabs id=types></div><div class=cash><input autocomplete=off id=amt inputmode=numeric aria-label=금액 placeholder="0" maxlength=15 value="${r ? r.amount.toLocaleString("ko-KR") : ""}" oninput="this.value=this.value.replace(/[^0-9]/g,'')?Number(this.value.replace(/[^0-9]/g,'')).toLocaleString('ko-KR'):''">원</div><div id=choices></div><div class="pair record-fields"><div><label for=date>날짜</label><input class=field id=date onchange="extraFields()" type=date required min=1900-01-01 max=2050-12-31 value="${r?.date || (page === 4 ? entryDay() : null) || (month === today.slice(0, 7) ? today : month + "-01")}"></div><div><label for=note>메모</label><input class=field id=note maxlength=100 placeholder="선택 입력" value="${esc(r?.note || "")}"></div></div><div id=entryExtras></div><button class="primary wide" type=submit>${I(editing ? "check" : "plus")}${editing ? "수정하기" : "기록하기"}</button>${editing ? '<button class="red wide space" type=button onclick="removeRow()">기록 삭제</button>' : ""}</form>`;
+        `<form onsubmit="save(event)"><div class=tabs id=types></div><div class=cash><input autocomplete=off id=amt inputmode=numeric aria-label=금액 placeholder="0" maxlength=15 value="${r ? r.amount.toLocaleString("ko-KR") : ""}" oninput="this.value=this.value.replace(/[^0-9]/g,'')?Number(this.value.replace(/[^0-9]/g,'')).toLocaleString('ko-KR'):''">원</div><div id=choices></div><div id=paymentPicker></div><div class="pair record-fields"><div><label for=date>날짜</label><input class=field id=date onchange="extraFields()" type=date required min=1900-01-01 max=2050-12-31 value="${r?.date || (page === 4 ? entryDay() : null) || (month === today.slice(0, 7) ? today : month + "-01")}"></div><div><label for=note>메모</label><input class=field id=note maxlength=100 placeholder="선택 입력" value="${esc(r?.note || "")}"></div></div><div id=entryExtras></div><button class="primary wide" type=submit>${I(editing ? "check" : "plus")}${editing ? "수정하기" : "기록하기"}</button>${editing ? '<button class="red wide space" type=button onclick="removeRow()">기록 삭제</button>' : ""}</form>`;
       choices();
     }
     function choices() {
@@ -2207,7 +2422,7 @@ ${assets()}${goalHome()}<section><div class=line><h2>최근 내역</h2><button c
           .join(
             "",
           )}${!more && a.length > 8 ? `<button type=button onclick="more=true;choices()">더보기 ${I("chevron-down")}</button>` : ""}</div>`;
-      extraFields();
+      extraFields();paymentPicker();
     }
     function save(e) {
       e.preventDefault();
@@ -2224,6 +2439,12 @@ ${assets()}${goalHome()}<section><div class=line><h2>최근 내역</h2><button c
         note: $("#note").value.trim(),
         person: [2, 3].includes(mode) ? people[person] : "",
       };
+      if(mode<2&&currentPay){
+        const m=methodBy(currentPay);
+        if(!m)return msg("사용한 카드를 선택해 주세요");
+        r.payment=m.id;
+        if(m.card&&omitCredit)r.noCredit=true;
+      }
       if(mode===4){
         r.flow=flow;
         if(flow==="move"){
@@ -2290,7 +2511,7 @@ ${assets()}${goalHome()}<section><div class=line><h2>최근 내역</h2><button c
       return modern()?(counts[t+":"+c]||0):db.rows.filter(r=>r.t===t&&r.cat===c).length;
     }
     function management() {
-      return `<section><div class=tabs>${names.map((n, i) => `<button class="${manage === i ? "on" : ""}" onclick="manage=${i};render()">${n}</button>`).join("")}</div><button class="soft wide" onclick="addCat(manage)">+ ${manage === 2 ? "수당" : names[manage]} 항목 추가</button>${db.cats[manage].map((c, i) => `<div class=item><span class=grow>${esc(c)}</span>${manage===2 && i===0 ? "<small>기본 항목</small>" : `<button class="tiny rename" onclick="changeCat(${i})">${I('pencil')} 수정</button>${usage(manage,c)||db.cats[manage].length===1?'':`<button class=ico aria-label=삭제 onclick="changeCat(${i},true)">${I("trash-2")}</button>`}`}</div>`).join("")}</section>`;
+      return `<section><details><summary>결제수단 관리 · 카드 실적 목표</summary><div id=paySetup>${payTools()}</div></details><div class=tabs>${names.map((n, i) => `<button class="${manage === i ? "on" : ""}" onclick="manage=${i};render()">${n}</button>`).join("")}</div><button class="soft wide" onclick="addCat(manage)">+ ${manage === 2 ? "수당" : names[manage]} 항목 추가</button>${db.cats[manage].map((c, i) => `<div class=item><span class=grow>${esc(c)}</span>${manage===2 && i===0 ? "<small>기본 항목</small>" : `<button class="tiny rename" onclick="changeCat(${i})">${I('pencil')} 수정</button>${usage(manage,c)||db.cats[manage].length===1?'':`<button class=ico aria-label=삭제 onclick="changeCat(${i},true)">${I("trash-2")}</button>`}`}</div>`).join("")}</section>`;
     }
     function addCat(t, inline = false) {
       let c = prompt("새 항목 이름")?.trim();
@@ -2427,7 +2648,7 @@ ${assets()}${goalHome()}<section><div class=line><h2>최근 내역</h2><button c
     function valid(d) {
       if(d.people!==undefined&&!validPeople(d.people))return false;
       return (
-        validAssets(d) && plannerValid(d) &&
+        validAssets(d) && plannerValid(d) && validPayments(d) &&
         (d.events === undefined ||
           (Array.isArray(d.events) &&
             d.events.every(
