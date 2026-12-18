@@ -577,6 +577,9 @@ async function readPeriod(full = false) {
     full,
     since: delta ? rev : -1,
   });
+  return decodePeriod(data,range,delta);
+}
+function decodePeriod(data,range,delta){
   if (!data.cfg) return { rev: data.rev, db };
   const value = { cats: base, ...data.cfg },
     keep = new Set(data.keep);
@@ -698,7 +701,7 @@ async function startCloud() {
   const config =
     CLOUD.url && CLOUD.key
       ? CLOUD
-      : await (await fetch("/config.json", { cache: "no-store" })).json();
+      : (await window.launchConfig) || await (await fetch("/config.json", { cache: "no-store" })).json();
   client = supabase.createClient(config.url, config.key, {
     auth: { detectSessionInUrl: true, flowType: "implicit" },
   });
@@ -741,9 +744,14 @@ async function startCloud() {
     );
     return;
   }
-  let state;
+  let state, launch;
+  const firstMonth = month;
   try {
-    state = await rpc("status");
+    // One authenticated request. Older installations can still use the separate calls.
+    const {data,error}=await client.rpc("alt_launch",{p_month:firstMonth});
+    if(error && !["PGRST202","42883"].includes(error.code)) throw error;
+    launch = error ? null : data;
+    state = launch?.state || await rpc("status");
     upgraded = true;
     isOperator = state.operator === true;
   } catch (e) {
@@ -751,7 +759,7 @@ async function startCloud() {
   }
   if (upgraded) {
     paired = state.paired;
-    requestInfo = await pairAction("status");
+    requestInfo = launch?.pairing || await pairAction("status");
     handle = requestInfo.handle || "";
     loginLabel = handle || "아이디 설정 필요";
     if (!state.joined && requestInfo.pending) return waiting();
@@ -763,7 +771,16 @@ async function startCloud() {
     if (!state.joined) return welcome();
   }
   room = "cloud";
-  await sync(true);
+  if (launch?.ledger?.cfg && firstMonth===rangeKey()) {
+    const initial = decodePeriod(launch.ledger,firstMonth,false);
+    applyProfiles(launch.profiles || []);
+    installPeriod(initial);
+    connected = true;
+    cloudPending = false;
+    render();
+  } else {
+    await sync(true);
+  }
   if (!connected) {
     accountScreen(
       "가계부 연결 확인",
