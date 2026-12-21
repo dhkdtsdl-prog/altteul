@@ -939,6 +939,9 @@
     #icons button{font-size:19px}
     #entryExtras:not(:empty){margin-bottom:16px}
     .planTile .line,.planCheck span,.planLine span{overflow-wrap:anywhere;min-width:0}
+    .purchaseNotes summary{cursor:pointer;color:var(--g);padding:10px 0}
+    .purchaseNotes .grow{overflow-wrap:anywhere}
+    .purchaseNotes small{display:block;line-height:1.55}
     .payEdit .grow small{display:block;margin-top:5px}
     .payEdit .grow{min-width:0;overflow-wrap:anywhere}
     .billGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1252,11 +1255,37 @@ SOFTWARE.
     function title(t) {
       return `<div class=line><h2>${t}</h2><button class=ico aria-label=닫기 onclick="modal.close()">${I("x")}</button></div>`;
     }
-    const rows = (m = month) =>
-        db.rows
-          .filter((r) => r.date.startsWith(m))
-          .sort((a, b) => b.date.localeCompare(a.date)),
-      sum = (a) => a.reduce((s, r) => s + savingValue(r), 0);
+    // Only purchases are persisted. Project installments into the requested
+    // day, month or year without changing the authorization or settlement.
+    const byDateDesc = (a,b) => b.date.localeCompare(a.date);
+    const purchases = period => db.rows.filter(r=>r.date.startsWith(period)).sort(byDateDesc);
+    function rows(period=month) {
+      const result=[];
+      for(const r of db.rows){
+        if(!(r.bill?.n>1)){
+          if(r.date.startsWith(period))result.push(r);
+          continue;
+        }
+        const b=r.bill;
+        // A billing cycle has one installment per calendar month.
+        const start=(+period.slice(0,4)- +b.first.slice(0,4))*12-Number(b.first.slice(5,7))+
+          (period.length===4?1:Number(period.slice(5,7)));
+        const end=Math.min(b.n,start+(period.length===4?12:1));
+        for(let i=Math.max(0,start);i<end;i++){
+          const date=dueAt(b,i);
+          if(date.startsWith(period))result.push({...r,date,amount:installment(r,i),part:i+1});
+        }
+      }
+      return result.sort(byDateDesc);
+    }
+    function purchaseNotes(period,match=()=>true){
+      const items=purchases(period).filter(r=>r.bill?.n>1&&match(r));
+      if(!items.length)return "";
+      return `<details class="space purchaseNotes"><summary>할부 구매 기록 · ${items.length}건</summary>
+        <small>구매 총액은 참고용이에요. 지출에는 결제일마다 해당 회차만 반영해요.</small>
+        ${items.map(r=>`<button class=item onclick="entry('${r.id}')"><span class=grow>${esc(r.note||r.cat)}<small>${dayLabel(r.date)} · ${esc(payName(r))} · ${r.bill.n}개월<br>첫 결제 ${r.bill.first}</small></span><span>${money(r.amount)}</span>${I("pencil")}</button>`).join("")}</details>`;
+    }
+    const sum = (a) => a.reduce((s, r) => s + savingValue(r), 0);
     function totals(a) {
       let v = names.map((n, i) => sum(a.filter((r) => r.t === i))),
         inc = v[2] + v[3],
@@ -1354,7 +1383,7 @@ SOFTWARE.
         a
           .map(
             (r) =>
-              `<button class=item onclick="entry('${r.id}')"><span class=badge style="background:${["#fff1e3", "#eef0fc", "#e0f5ec", "#e0f5ec", "#fdf1cd"][r.t]};color:${["#ba7341", "#7471ad", "#157755", "#157755", "#987224"][r.t]}">${I({ 외식비: "utensils", 식음료: "coffee", 반려동물: "paw-print", 교통비: "car", 여가비: "heart", 경조사비: "gift" }[r.cat] || ["shopping-bag", "receipt-text", "wallet", "coins", "piggy-bank"][r.t])}</span><span class=grow>${esc(r.cat)} ${esc(personLabel(r.person))}<small>${+r.date.slice(5, 7)}월 ${+r.date.slice(8)}일 · ${r.flow==="out"?"저축 인출":r.flow==="move"?"이체 → "+esc(r.to):names[r.t]}${r.t<2&&r.payment?" · "+esc(payName(r))+(r.bill?(r.bill.n>1?" · "+r.bill.n+"개월 할부":" · 일시불"):"")+(r.noCredit?" (실적 제외)":""):""}${r.note ? " · " + esc(r.note) : ""}</small></span><b class="${r.t === 4 ? "gold" : r.t >= 2 ? "income" : "expense"}">${r.t >= 2 && r.t !== 4 ? "+" : r.t === 4 ? r.flow==="out"?"−":"" : "-"}${page === 4 ? full(r.amount) : money(r.amount)}</b><span class=tiny aria-label="기록 수정">${I("pencil").replace("<svg",'<svg class="edit-row"')}</span></button>`,
+              `<button class=item onclick="entry('${r.id}')"><span class=badge style="background:${["#fff1e3", "#eef0fc", "#e0f5ec", "#e0f5ec", "#fdf1cd"][r.t]};color:${["#ba7341", "#7471ad", "#157755", "#157755", "#987224"][r.t]}">${I({ 외식비: "utensils", 식음료: "coffee", 반려동물: "paw-print", 교통비: "car", 여가비: "heart", 경조사비: "gift" }[r.cat] || ["shopping-bag", "receipt-text", "wallet", "coins", "piggy-bank"][r.t])}</span><span class=grow>${r.part?"할부 "+r.part+"/"+r.bill.n+" · ":""}${esc(r.cat)} ${esc(personLabel(r.person))}<small>${+r.date.slice(5, 7)}월 ${+r.date.slice(8)}일 · ${r.flow==="out"?"저축 인출":r.flow==="move"?"이체 → "+esc(r.to):names[r.t]}${r.t<2&&r.payment?" · "+esc(payName(r))+(r.bill?(r.bill.n>1?(r.part?"":" · "+r.bill.n+"개월 할부"):" · 일시불"):"")+(r.noCredit?" (실적 제외)":""):""}${r.note ? " · " + esc(r.note) : ""}</small></span><b class="${r.t === 4 ? "gold" : r.t >= 2 ? "income" : "expense"}">${r.t >= 2 && r.t !== 4 ? "+" : r.t === 4 ? r.flow==="out"?"−":"" : "-"}${page === 4 ? full(r.amount) : money(r.amount)}</b><span class=tiny aria-label="기록 수정">${I("pencil").replace("<svg",'<svg class="edit-row"')}</span></button>`,
           )
           .join("") ||
         `<div class=empty>${I("receipt-text")}아직 기록이 없어요</div>`
@@ -1644,7 +1673,7 @@ function previewBill() {
   const same=old?.bill && old.amount===amount && old.payment===currentPay && old.bill.first===first && old.bill.n===b.n && old.bill.day===b.day && old.bill.cut===b.cut;
   const schedule = same?old.bill:{ ...b, first },
     cost = (i) => money(installment({ amount, bill: schedule }, i));
-  el.innerHTML = `<p class=notice>첫 납부 ${cost(0)}${b.n > 1 ? ` · ${schedule.adjust?"회차별 조정 있음":"이후 "+cost(1)+"씩"}<br>마지막 결제 ${dueAt(schedule, b.n - 1)}` : ""}<br>지출은 구매일에 총액 한 번만 반영해요.</p>${b.n>1?`<details><summary>회차별 납부 일정</summary>${Array.from({length:b.n},(_,i)=>`<p class="line planLine"><span>${i+1}회 · ${dueAt(schedule,i)}</span><span>${cost(i)}${schedule.paid?.[i]?" ✓":""}</span></p>`).join("")}</details>`:""}`;
+  el.innerHTML = `<p class=notice>첫 납부 ${cost(0)}${b.n > 1 ? ` · ${schedule.adjust?"회차별 조정 있음":"이후 "+cost(1)+"씩"}<br>마지막 결제 ${dueAt(schedule, b.n - 1)}` : ""}<br>${b.n>1?"매월 결제일에 해당 회차만 지출로 반영해요.":"일시불은 사용일에 한 번만 지출로 반영해요."}</p>${b.n>1?`<details><summary>회차별 납부 일정</summary>${Array.from({length:b.n},(_,i)=>`<p class="line planLine"><span>${i+1}회 · ${dueAt(schedule,i)}</span><span>${cost(i)}${schedule.paid?.[i]?" ✓":""}</span></p>`).join("")}</details>`:""}`;
 }
 function attachBill(r, old) {
   const b = draftBill,
@@ -1730,7 +1759,7 @@ function billLine(g) {
   const days = Math.round(
     (Date.parse(g.due) - Date.parse(localDay())) / 86400000,
   );
-  return `<button class="item billLine" onclick="showBill('${g.id}')"><span class=grow>${esc(g.name)}<small>${g.due} · ${!g.left ? "정산 완료" : days < 0 ? "납부 확인" : days ? "D-" + days : "오늘"}</small></span><b>${money(g.left || g.total)}</b>${I("chevron-right")}</button>`;
+  return `<button class="item billLine" onclick="showBill('${g.id}')"><span class=grow>${esc(g.name)}<small>${g.due} · ${g.left?"결제 예정 · ":""} ${!g.left ? "정산 완료" : days < 0 ? "납부 확인" : days ? "D-" + days : "오늘"}</small></span><b>${money(g.left || g.total)}</b>${I("chevron-right")}</button>`;
 }
 function billHome() {
   const open = bills().filter((g) => g.left);
@@ -1745,7 +1774,8 @@ function showBills() {
   const all = bills();
   popup(
     title("카드대금") +
-      '<p class="muted space">할부 원금 기준이에요. 실제 청구액과 결제일은 명세서를 확인하세요.</p>' +
+      '<p class="muted space">일시불과 할부를 합친 납부 예정액이에요. 일시불 지출은 사용일, 할부 지출은 각 결제일에 반영돼요.</p>' +
+      `<div class="notice space">남은 카드대금 전체 · ${money(all.reduce((total,g)=>total+g.left,0))}</div>` +
       all
         .filter((g) => g.left)
         .map(billLine)
@@ -1762,9 +1792,10 @@ function showBills() {
 function showBill(id) {
   const g = bills().find((x) => x.id === id);
   if (!g) return showBills();
+  const outstandingParts=g.items.reduce((n,x)=>n+(!x.paid&&x.r.bill.n>1?x.amount:0),0);
   popup(
     title(esc(g.name)) +
-      `<button class=tiny onclick="showBills()">‹ 카드대금 전체보기</button><div class=planTile>${g.due} 결제 예정<div class=planStat>${money(g.left)}</div>청구 총액 ${money(g.total)} · 납부 ${money(g.total - g.left)}</div>
+      `<button class=tiny onclick="showBills()">‹ 카드대금 전체보기</button><div class=planTile>${g.due} ${g.left?"결제 예정":"정산 완료"}<div class=planStat>${money(g.left)}</div>${g.left?`<small>남은 일시불 ${money(g.left-outstandingParts)} · 할부 ${money(outstandingParts)}</small>`:""}<div class=space>청구 총액 ${money(g.total)} · 납부 ${money(g.total - g.left)}</div></div>
  <p class="muted space">납부는 지출에 다시 더하지 않아요. 실제 납부한 회차를 체크해 주세요. 결제일 전에도 선결제할 수 있어요.</p>
  ${g.items
    .map(
@@ -1782,7 +1813,7 @@ function showBill(id) {
  <button class="primary wide space" id=settle onclick="billAction('${id}',0,'pay')">선택 납부 완료 · ${money(g.left)}</button>`
      : ""
  }
- <p class="muted space">청구액 수정은 할인·수수료 등 정산액만 바꿔요. 구매 취소나 환불은 납부 취소 후 원래 지출을 삭제하거나 실제 구매액으로 수정하세요.</p>`,
+ <p class="muted space">청구액을 수정하면 할부는 해당 회차 지출도 바뀌고, 일시불은 정산액만 바뀌어요. 구매 취소나 환불은 납부 취소 후 원래 지출을 삭제하거나 실제 구매액으로 수정하세요.</p>`,
   );
 }
 const marked = () =>
@@ -1955,9 +1986,11 @@ function paySummary(year = false) {
   const period = year ? month.slice(0, 4) : month;
   const costs = rows(period).filter((r) => r.t < 2);
   const cards = costs.filter((r) => methodBy(r.payment)?.card);
+  const approved=purchases(period).filter(r=>r.t<2);
   const groups = methods()
-    .map((m) => ({ ...m, items: costs.filter((r) => r.payment === m.id) }))
-    .filter((m) => !m.hidden || m.items.length);
+    .map((m) => ({ ...m, items: costs.filter((r) => r.payment === m.id),
+      approvals:approved.filter(r=>r.payment===m.id) }))
+    .filter((m) => !m.hidden || m.items.length || m.approvals.length);
   const missing = costs.filter((r) => !r.payment);
   if (missing.length)
     groups.push({ name: "미지정", card: false, items: missing });
@@ -1971,19 +2004,20 @@ function payReport() {
   const { period, costs, cards, groups } = paySummary(year);
   function group(m) {
     const spent = sum(m.items),
-      counted = sum(m.items.filter((r) => !r.noCredit)),
+      counted = sum((m.approvals||[]).filter((r) => !r.noCredit)),
       gap = m.target - counted;
     const target = !year && m.card && m.target;
     return `<details class=payGroup><summary><span class=line><span class=grow>${esc(m.name)}${m.hidden ? " · 숨김" : ""} <small>${m.items.length}건</small></span><b>${money(spent)}</b>${I("chevron-down")}</span>
- ${m.card && (target || spent !== counted) ? `<small>예상 실적 ${money(counted)}${target ? " / " + money(m.target) : ""}</small>` : ""}
+ ${m.card && (target || spent !== counted || m.approvals.some(r=>r.bill?.n>1)) ? `<small>예상 실적 ${money(counted)}${target ? " / " + money(m.target) : ""}</small>` : ""}
  ${target ? `<div class=planTrack><i style="width:${Math.min(100, (counted / m.target) * 100)}%"></i></div><small class=green>${gap > 0 ? "목표까지 " + money(gap) : "예상 실적 목표 달성"}</small>` : ""}</summary>
- ${m.items.length ? list(m.items) : "<small>기록이 없어요.</small>"}</details>`;
+ ${m.items.length ? list(m.items) : "<small>이 기간에 반영된 지출이 없어요.</small>"}
+ ${m.card?purchaseNotes(period,r=>r.payment===m.id):""}</details>`;
   }
   popup(
     title("결제수단별 지출") +
       `<div id=payStats><div class="planTile space"><small>${period} · 지출 합계</small><div class=planStat>${money(sum(costs))}</div><div class=line>카드 합계<b>${money(sum(cards))}</b></div></div>
- <p class="muted space">기록한 날짜 기준이에요. 예상 실적은 직접 제외한 건만 뺀 금액으로 카드사 인정액과 다를 수 있어요.</p>
- <div class="line space"><h3>카드별 사용액</h3><button class="tiny green" onclick="togglePayments()">결제수단 관리 · 월 목표</button></div><div id=statsManage hidden></div>${groups
+ <p class="muted space">일시불은 사용일, 할부는 회차별 결제일 기준이에요. 예상 실적은 사용일의 승인 총액에서 실적 제외 건을 빼므로 카드사 인정액과 다를 수 있어요.</p>
+ <div class="line space"><h3>카드별 지출</h3><button class="tiny green" onclick="togglePayments()">결제수단 관리 · 월 목표</button></div><div id=statsManage hidden></div>${groups
    .filter((m) => m.card)
    .map(group)
    .join("")}
@@ -2289,7 +2323,7 @@ function eventInfo(id) {
  <div class="planTile space"><small>연결한 지출 · ${linked.length}건</small>
  ${e.budget ? `${progress(total, e.budget, false)}<div class=line><small>예산 ${money(e.budget)}</small><strong class="${diff < 0 ? "red" : "green"}">${diff < 0 ? "초과" : "남음"} ${money(Math.abs(diff))}</strong></div>` : `<div class=planStat>${money(total)}</div>`}</div>
  <button class="primary wide space" onclick="entry('',0,-1,'${id}')">＋ 지출 추가</button>
- <p class="space muted">${e.personal ? "일정과 연결은 나만 봐요. 지출 금액과 메모는 가계부에 공유돼요." : "가계부에서 이 일정에 연결한 지출만 합산해요."} 기존 지출은 내역에서 연필을 눌러 연결하세요.</p>
+ <p class="space muted">${e.personal ? "일정과 연결은 나만 봐요. 지출 금액과 메모는 가계부에 공유돼요." : "가계부에서 이 일정에 연결한 지출만 합산해요."} 기존 지출은 내역에서 연필을 눌러 연결하세요.${linked.some(r=>r.bill?.n>1)?" 일정 경비에는 할부 구매 총액을 한 번만 포함해요.":""}</p>
  ${linked.length ? `<h3 class=space>항목별 지출</h3>${costBar(linked, "cat")}<h3 class=space>일자별 지출</h3>${costBar(linked, "date")}<details class=space><summary>연결한 기록 수정</summary>${list(linked)}</details>` : ""}
  <button class="wide red space" onclick="deleteEvent('${id}')">일정 삭제</button>`,
   );
@@ -2610,7 +2644,7 @@ function plannerValid(d) {
        `<button class="item ev" onclick="eventInfo('${e.id}')"><span class="badge ${blockColor(e.id)}">${I("calendar-days")}</span><span class=grow>${esc(e.name)}<small>${modern()?(e.personal?"개인 · ":"공유 · "):""}${e.start === e.end ? dayLabel(e.start) : e.start + " ~ " + e.end}</small></span>${I("chevron-right")}</button>`,
    )
    .join("")}
- <div class="line space"><h3>가계부</h3><button class=soft onclick="entry()">+ 기록</button></div>${a.length ? `<div class="line legend space"><span class=income><small>수입</small>+${full(t.inc)}</span><span class=expense><small>지출</small>-${full(t.out)}</span></div>` : ""}${list(a)}`;
+ <div class="line space"><h3>가계부</h3><button class=soft onclick="entry()">+ 기록</button></div>${a.length ? `<div class="line legend space"><span class=income><small>수입</small>+${full(t.inc)}</span><span class=expense><small>지출</small>-${full(t.out)}</span></div>` : ""}${a.length?list(a):""}${purchaseNotes(selected)||(!a.length?list(a):"")}`;
     }
     function schedule(id = "") {
       let e = events().find((x) => x.id === id) || {
@@ -2705,17 +2739,16 @@ ${billHome()}${assets()}${goalHome()}<section><div class=line><h2>최근 내역<
     }
     function search() {
       let q = $("#query").value.trim(),
-        a = rows().filter(
-          (r) =>
+        match = (r) =>
             (filter < 0 ||
               filter === r.t ||
               (filter === 5 && [2, 3].includes(r.t)) ||
               (filter === 6 && r.t < 2)) &&
-            [r.cat,r.to, r.note, personLabel(r.person),payName(r)].join(" ").toLowerCase().includes(q.toLowerCase()),
-        );
+            [r.cat,r.to, r.note, personLabel(r.person),payName(r),r.bill?.n>1?"할부":""].join(" ").toLowerCase().includes(q.toLowerCase()),
+        a=rows().filter(match),notes=purchaseNotes(month,match);
       $("#results").innerHTML =
         `<p class="muted space">${a.length}건 · ${filter === -1 ? "남은 금액 " + money(totals(a).left) : "합계 " + money(sum(a))}</p>` +
-        list(a);
+        (a.length||!notes?list(a):"")+notes;
     }
 
     function resetForm() {
@@ -2744,7 +2777,7 @@ ${billHome()}${assets()}${goalHome()}<section><div class=line><h2>최근 내역<
     function formView(el, r) {
       el.innerHTML =
         (el.id === "editor"
-          ? title(editing ? "기록 수정" : "새 기록")
+          ? title(editing ? r?.bill?.n>1 ? "할부 구매 원본 수정" : "기록 수정" : "새 기록")
           : `<div class=line><h2>빠른 기록</h2><span class=green>${I("pen-line")}</span></div>`) +
         `<form onsubmit="save(event)"><div class=tabs id=types></div><div class=cash><input autocomplete=off id=amt inputmode=numeric aria-label=금액 placeholder="0" maxlength=15 value="${r ? r.amount.toLocaleString("ko-KR") : ""}" oninput="this.value=this.value.replace(/[^0-9]/g,'')?Number(this.value.replace(/[^0-9]/g,'')).toLocaleString('ko-KR'):'';previewBill()">원</div><div id=choices></div><div id=paymentPicker></div><div class="pair record-fields"><div><label for=date>날짜</label><input class=field id=date onchange="extraFields();if(draftBill)draftBill.first='';previewBill()" type=date required min=1900-01-01 max=2050-12-31 value="${r?.date || (page === 4 ? entryDay() : null) || (month === today.slice(0, 7) ? today : month + "-01")}"></div><div><label for=note>메모</label><input class=field id=note maxlength=100 placeholder="선택 입력" value="${esc(r?.note || "")}"></div></div><div id=entryExtras></div><button class="primary wide" type=submit>${I(editing ? "check" : "plus")}${editing ? "수정하기" : "기록하기"}</button>${editing ? '<button class="red wide space" type=button onclick="removeRow()">기록 삭제</button>' : ""}</form>`;
       choices();
@@ -2806,7 +2839,9 @@ ${billHome()}${assets()}${goalHome()}<section><div class=line><h2>최근 내역<
           r.to=destination;
         }
       }
-      const warning=attachBill(r,db.rows.find(x=>x.id===editing));
+      const original=db.rows.find(x=>x.id===editing);
+      const keepPeriod=original?.bill?.n>1&&original.date===date&&month!==date.slice(0,7);
+      const warning=attachBill(r,original);
       if(warning)return msg(warning);
       const events=withLink(r.id,mode<2?linkedEvent:"");
       const updatedRows=[r,...db.rows.filter(x=>x.id!==editing)];
@@ -2817,8 +2852,10 @@ ${billHome()}${assets()}${goalHome()}<section><div class=line><h2>최근 내역<
         "기록을 저장했어요",
         () => {
           const goal=mode===4?goalEntry:"";
-          month = date.slice(0, 7);
-          if (page === 4) selected = date;
+          if(!(keepPeriod&&r.bill?.n>1)){
+            month = date.slice(0, 7);
+            if (page === 4) selected = date;
+          }
           go(page === 4 ? 4 : page === 1 ? 1 : 0);
           if(goal&&(!modern()||!refreshing))goalInfo(goal);
         },
@@ -2835,8 +2872,8 @@ ${billHome()}${assets()}${goalHome()}<section><div class=line><h2>최근 내역<
     function copyFixed() {
       let d = new Date(month + "-01T12:00:00");
       d.setDate(0);
-      let a = rows(d.getFullYear() + "-" + pad(d.getMonth() + 1)).filter(
-        (r) => r.t === 1 && !(r.bill?.n>1) && !rows().some((x) => x.t === 1 && x.cat === r.cat),
+      let a = purchases(d.getFullYear() + "-" + pad(d.getMonth() + 1)).filter(
+        (r) => r.t === 1 && !(r.bill?.n>1) && !purchases(month).some((x) => x.t === 1 && x.cat === r.cat),
       );
       if (!a.length) return msg("복사할 고정비가 없어요. 할부는 자동 분할돼요");
       if(a.some(r=>r.bill&&firstDue(month+"-"+pad(Math.min(new Date(+month.slice(0,4),+month.slice(5),0).getDate(),+r.date.slice(8))),r.bill)>"2050-12-31"))return msg("카드 결제일이 2050년 이후예요");
