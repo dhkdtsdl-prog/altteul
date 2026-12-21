@@ -1,6 +1,6 @@
 -- Read the ordinary ledger window plus savings history, visible schedules
 -- and their explicitly linked expenses. Keep private links on events only.
-create function public.alt_plan_read(p jsonb) returns jsonb
+create or replace function public.alt_plan_read(p jsonb) returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare me uuid:=auth.uid(); bid uuid; cfg jsonb; v bigint; prune bigint;
  since_rev bigint:=coalesce((p->>'since')::bigint,-1);
@@ -25,14 +25,16 @@ begin
   union all
   select i.kind,i.id,i.body,greatest(i.stamp,l.stamp) from alt_private.items i
     left join linked l on i.id=l.rid where i.book=bid and i.kind='rows' and i.owner_id is null
-    and (p->>'full'='true' or i.body->>'t'='4' or l.rid is not null
+    and (p->>'full'='true' or i.body->>'t'='4' or i.body ? 'bill' or l.rid is not null
      or i.body->>'date' between first_m||'-01' and last_m||'-31'
      or (i.body->>'t'='1' and left(i.body->>'date',7)=prev_m))
  )
  select jsonb_build_object('rev',v,'cfg',cfg,'prior',0,
   'rows',coalesce(jsonb_agg(body order by stamp desc,id) filter(where kind='rows' and stamp>since_rev),'[]'),
   'events',coalesce(jsonb_agg(body order by stamp,id) filter(where kind='events' and stamp>since_rev),'[]'),
-  'keep',case when since_rev>=0 and (since_rev<prune or exists(select from ev where stamp>since_rev))
+  'keep',case when since_rev>=0 and (since_rev<prune or exists(select from ev where stamp>since_rev)
+     or exists(select from alt_private.items x where x.book=bid and x.kind='rows' and x.stamp>since_rev
+         and not exists(select from visible y where y.kind='rows' and y.id=x.id)))
    then coalesce(jsonb_agg(kind||id) filter(where stamp<=since_rev),'[]') end)
  into result from visible;
  return result || jsonb_build_object('counts',(select coalesce(jsonb_object_agg(category,num),'{}') from
